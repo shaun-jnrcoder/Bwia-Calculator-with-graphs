@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BWIA 111/121 Interest Calculator</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#1F3864;--navy-dark:#162A4A;--gold:#C9A227;--gold-light:#E5C158;
+  --ice:#EAF0FB;--ink:#1a1a1a;--muted:#6B7280;--bg-page:#F4F6FA;
+  --bg-primary:#fff;--bg-secondary:#F7F8FB;--border:#E2E8F0;
+  --success-bg:#E8F3E8;--success-text:#2A6B2A;--danger-bg:#FBEAEA;--danger-text:#A33030;
+  --radius-md:8px;--radius-lg:12px;--font:'Segoe UI',Calibri,Arial,sans-serif;--font-mono:'Courier New',monospace;
+}
+body{font-family:var(--font);background:var(--bg-page);color:var(--ink);min-height:100vh;font-size:14px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+.app-shell{display:grid;grid-template-columns:236px 1fr;min-height:100vh}
+.sidebar{background:var(--navy-dark);color:#fff;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.sidebar-header{padding:20px 18px 16px;border-bottom:1px solid rgba(255,255,255,.1)}
+.sidebar-header p{font-size:11px;color:var(--gold-light);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px;font-weight:600}
+.sidebar-header h1{font-size:16px;font-weight:600;color:#fff}
+.sidebar-header .sub{font-size:11px;color:#9FB0CC;margin-top:6px}
+.nav-group{padding:10px 0}
+.nav-label{font-size:10px;color:#7E91B5;letter-spacing:.09em;text-transform:uppercase;padding:10px 18px 6px;font-weight:600;display:flex;align-items:center;gap:6px}
+.nav-badge{background:var(--gold);color:var(--navy-dark);font-size:9px;font-weight:700;padding:1px 6px;border-radius:99px}
+.nav-item{display:flex;align-items:center;gap:11px;padding:9px 18px;cursor:pointer;font-size:13px;color:#C5D1E8;border-left:3px solid transparent;transition:all .12s;user-select:none}
+.nav-item:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav-item.active{background:rgba(255,255,255,.08);color:#fff;border-left-color:var(--gold);font-weight:600}
+.nav-item i{font-size:16px;width:18px;text-align:center;flex-shrink:0}
+.nav-item .icon-inline{width:18px;flex-shrink:0;color:#C5D1E8}
+.nav-item.active .icon-inline{color:var(--gold)}
+.btn .icon-inline{color:inherit}
+.icon-btn-sm .icon-inline{color:inherit}
+.breadcrumb .icon-inline{color:var(--muted);vertical-align:-2px}
+.main{display:flex;flex-direction:column;min-width:0}
+.topbar{padding:16px 28px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--bg-primary)}
+.breadcrumb{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:7px}
+.breadcrumb span{color:var(--navy);font-weight:600}
+.content{padding:24px 28px 60px;flex:1;max-width:980px;width:100%}
+.module-panel{display:none}
+.module-panel.active{display:block}
+.module-title{font-size:21px;font-weight:700;color:var(--navy);margin-bottom:4px}
+.module-sub{font-size:13px;color:var(--muted);margin-bottom:20px;padding-bottom:14px;border-bottom:2px solid var(--gold)}
+.section-label{font-size:11px;color:var(--navy);letter-spacing:.06em;text-transform:uppercase;font-weight:700;margin:20px 0 10px;display:flex;align-items:center;gap:8px}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+.input-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:6px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:11.5px;font-weight:600;color:var(--navy)}
+.field input,.field select{font-size:13.5px;padding:8px 11px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg-primary);color:var(--ink);width:100%;transition:border-color .12s}
+.field input:focus,.field select:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(31,56,100,.1)}
+.seg-control{display:inline-flex;background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius-md);padding:3px;margin-bottom:16px}
+.seg-btn{padding:6px 16px;font-size:12.5px;border:none;background:transparent;border-radius:6px;cursor:pointer;color:var(--muted);font-weight:600;transition:all .12s}
+.seg-btn.active{background:var(--navy);color:#fff}
+.btn{background:var(--navy);color:#fff;border:none;padding:9px 22px;border-radius:var(--radius-md);font-size:13px;font-weight:600;cursor:pointer;transition:background .12s;display:inline-flex;align-items:center;gap:7px}
+.btn:hover{background:var(--navy-dark)}
+.btn-gold{background:var(--gold);color:var(--navy-dark)}
+.btn-gold:hover{background:var(--gold-light)}
+.btn-ghost{background:transparent;color:var(--danger-text);border:1px solid var(--border);padding:6px 14px;font-size:12px}
+.btn-ghost:hover{background:var(--danger-bg)}
+.result-strip{background:var(--navy);border-radius:var(--radius-lg);padding:16px 20px;margin:18px 0 14px}
+.result-strip .rs-label{font-size:11px;color:#9FB0CC;letter-spacing:.05em;text-transform:uppercase;margin-bottom:5px;font-weight:600}
+.result-strip .rs-main{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.result-strip .rs-val{font-size:26px;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
+.result-strip .rs-sub{font-size:12px;color:#AEC0DE;width:100%;margin-top:4px}
+.results-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin:14px 0}
+.result-card{background:var(--navy);border-radius:var(--radius-md);padding:12px 14px}
+.result-card .label{font-size:10px;color:#9FB0CC;letter-spacing:.04em;text-transform:uppercase;font-weight:600}
+.result-card .value{font-size:16px;font-weight:700;color:var(--gold);margin-top:3px;font-variant-numeric:tabular-nums}
+.working{background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 18px;margin-top:8px}
+.working-label{font-size:10.5px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;font-weight:700;margin-bottom:10px}
+.step-row{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.step-row:last-child{margin-bottom:0}
+.step-num{min-width:20px;height:20px;border-radius:50%;background:var(--ice);color:var(--navy);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px;flex-shrink:0}
+.step-text{font-size:12.5px;color:var(--ink);line-height:1.5}
+.step-formula{font-family:var(--font-mono);font-size:11.5px;color:var(--muted);margin-top:2px;display:block}
+.info-box{background:var(--ice);border-left:3px solid var(--navy);border-radius:0 var(--radius-md) var(--radius-md) 0;padding:10px 14px;font-size:12.5px;color:var(--navy);margin:14px 0}
+.error-box{background:var(--danger-bg);border-left:3px solid var(--danger-text);border-radius:0 var(--radius-md) var(--radius-md) 0;padding:10px 14px;font-size:12.5px;color:var(--danger-text);margin:14px 0;display:none}
+.formula-pill{display:inline-flex;align-items:center;background:var(--bg-secondary);border:1px solid var(--border);border-radius:99px;padding:5px 14px;font-size:12px;color:var(--navy);font-family:var(--font-mono);margin:4px 6px 4px 0}
+.table-wrap{overflow-x:auto;margin-top:14px;border:1px solid var(--border);border-radius:var(--radius-lg)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{background:var(--navy);color:#fff;padding:9px 14px;text-align:left;font-weight:600;font-size:11px;letter-spacing:.03em;text-transform:uppercase}
+th:first-child{border-top-left-radius:var(--radius-lg)}
+th:last-child{border-top-right-radius:var(--radius-lg)}
+td{padding:8px 14px;border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg-secondary)}
+.phase-card{background:var(--bg-primary);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px;margin-bottom:10px;position:relative}
+.phase-card h4{font-size:12.5px;font-weight:700;color:var(--navy);margin-bottom:10px;padding-bottom:8px;border-bottom:2px solid var(--gold);display:flex;justify-content:space-between;align-items:center}
+.icon-btn-sm{width:24px;height:24px;border:none;background:var(--danger-bg);color:var(--danger-text);border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px}
+.icon-btn-sm:hover{background:#f5d0d0}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cols3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.cols4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px}
+hr.divider{border:none;border-top:1px solid var(--border);margin:20px 0}
+.tag{display:inline-block;background:var(--ice);color:var(--navy);font-size:10.5px;font-weight:700;padding:2px 9px;border-radius:5px;letter-spacing:.03em}
+.tag.gold{background:var(--gold);color:var(--navy-dark)}
+@media (max-width:880px){
+  .app-shell{grid-template-columns:1fr}
+  .sidebar{position:relative;height:auto;display:none}
+}
+.chart-wrap{background:var(--bg-primary);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 18px;margin-top:18px}
+.chart-title{font-size:11px;color:var(--navy);font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.chart-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.chart-wrap canvas{max-height:260px}
+.rate-comparison-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px;margin-top:14px}
+.rate-cmp-card{background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius-md);padding:10px 12px}
+.rate-cmp-card .rc-type{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.rate-cmp-card .rc-val{font-size:15px;font-weight:700;color:var(--navy);margin-top:3px;font-variant-numeric:tabular-nums}
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+@media(max-width:700px){.chart-row{grid-template-columns:1fr}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+<h2 class="sr-only">BWIA 111/121 Interest Calculator — interactive calculator covering rate conversions, single investments, annuities, loans, continuous interest, and five bonus tools</h2>
+
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <p>BWIA 111 / 121</p>
+      <h1>Interest Calculator</h1>
+      <div class="sub">Shaun T. Mogale · 56280130</div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Basic</div>
+      <div class="nav-item active" data-mod="rateconv"><i class="ti ti-arrows-exchange" aria-hidden="true"></i> Rate conversions</div>
+      <div class="nav-item" data-mod="single"><i class="ti ti-coin" aria-hidden="true"></i> Single investment</div>
+      <div class="nav-item" data-mod="levelann"><i class="ti ti-calendar-repeat" aria-hidden="true"></i> Level annuity</div>
+      <div class="nav-item" data-mod="incann"><i class="ti ti-trending-up" aria-hidden="true"></i> Increasing annuity</div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">Extra</div>
+      <div class="nav-item" data-mod="loan"><i class="ti ti-building-bank" aria-hidden="true"></i> Loan &amp; amortisation</div>
+      <div class="nav-item" data-mod="continuous"><i class="ti ti-wave-sine" aria-hidden="true"></i> Continuous interest</div>
+      <div class="nav-item" data-mod="simpledisc"><i class="ti ti-percentage" aria-hidden="true"></i> Simple / discount</div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">Bonus <span class="nav-badge">5</span></div>
+      <div class="nav-item" data-mod="varrate"><i class="ti ti-route" aria-hidden="true"></i> Variable rate</div>
+      <div class="nav-item" data-mod="multiinv"><i class="ti ti-stack" aria-hidden="true"></i> Multi-investment</div>
+      <div class="nav-item" data-mod="phased"><i class="ti ti-layers-difference" aria-hidden="true"></i> Phased annuity</div>
+      <div class="nav-item" data-mod="retire"><i class="ti ti-beach" aria-hidden="true"></i> Retirement</div>
+      <div class="nav-item" data-mod="sensitivity"><i class="ti ti-chart-dots" aria-hidden="true"></i> Sensitivity</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="breadcrumb" id="breadcrumb">Basic <i class="ti ti-chevron-right" style="font-size:11px" aria-hidden="true"></i> <span id="breadcrumb-current">Rate conversions</span></div>
+    </div>
+    <div class="content" id="content">
+      <div class="module-panel active" id="mod-rateconv" data-breadcrumb-group="Basic" data-breadcrumb-name="Rate conversions">
+  <p class="module-title">Interest rate conversions</p>
+  <p class="module-sub">Convert between any two rate types — all routes via EAR as the common reference.</p>
+
+  <div class="section-label">Given rate</div>
+  <div class="input-grid">
+    <div class="field"><label>Rate value</label><input type="number" id="rc-rate" step="0.0001" value="0.12" oninput="calcRateConv()"></div>
+    <div class="field"><label>Rate type</label><select id="rc-given" onchange="rcToggleM();calcRateConv()">
+      <option value="nominal">Nominal i(m)</option>
+      <option value="periodic">Effective periodic i(m)/m</option>
+      <option value="ear">Effective annual (EAR)</option>
+      <option value="force">Force of interest δ</option>
+    </select></div>
+    <div class="field" id="rc-m-given-wrap"><label>Compounding freq. m</label><input type="number" id="rc-m" value="12" min="1" oninput="calcRateConv()"></div>
+  </div>
+  <div class="input-grid">
+    <div class="field"><label>Required rate type</label><select id="rc-req" onchange="rcToggleMReq();calcRateConv()">
+      <option value="nominal">Nominal i(m)</option>
+      <option value="periodic">Effective periodic i(m)/m</option>
+      <option value="ear" selected>Effective annual (EAR)</option>
+      <option value="force">Force of interest δ</option>
+    </select></div>
+    <div class="field" id="rc-m-req-wrap" style="opacity:.35;pointer-events:none"><label>Required freq. m</label><input type="number" id="rc-m-req" value="12" min="1" oninput="calcRateConv()"></div>
+  </div>
+
+  <div class="result-strip">
+    <div class="rs-label" id="rc-res-label">Effective annual rate</div>
+    <div class="rs-main"><div class="rs-val" id="rc-res-val">—</div></div>
+  </div>
+
+  <div class="results-grid" id="rc-mini-grid"></div>
+
+  <div class="working" id="rc-working" style="display:none">
+    <div class="working-label">Working</div>
+    <div id="rc-steps"></div>
+  </div>
+
+  <div class="chart-title">All equivalent rate forms</div>
+  <div class="rate-comparison-grid" id="rc-rate-cmp-grid"></div>
+
+  <div class="chart-wrap">
+    <div class="chart-title">EAR vs compounding frequency m (for given nominal rate)</div>
+    <canvas id="rc-freq-chart"></canvas>
+  </div>
+</div>
+
+<div class="module-panel" id="mod-single" data-breadcrumb-group="Basic" data-breadcrumb-name="Single investment">
+  <p class="module-title">Single investment — PV / AV</p>
+  <p class="module-sub">Compound or simple interest. Solve for AV, PV, rate, or term.</p>
+
+  <div class="seg-control" id="si-method-seg">
+    <button class="seg-btn active" data-val="compound">Compound</button>
+    <button class="seg-btn" data-val="simple">Simple</button>
+  </div>
+
+  <div class="input-grid">
+    <div class="field"><label>Solve for</label><select id="si-solve" onchange="calcSingle()">
+      <option value="av">Accumulated value (AV)</option>
+      <option value="pv">Present value (PV)</option>
+      <option value="rate">Interest rate</option>
+      <option value="n">Term n (years)</option>
+    </select></div>
+  </div>
+  <div class="input-grid">
+    <div class="field"><label>Present value (PV) — R</label><input type="number" id="si-pv" step="0.01" oninput="calcSingle()" placeholder="blank if solving"></div>
+    <div class="field"><label>Accumulated value (AV) — R</label><input type="number" id="si-av" step="0.01" oninput="calcSingle()" placeholder="blank if solving"></div>
+    <div class="field" id="si-rate-field"><label>Annual rate (decimal)</label><input type="number" id="si-rate" step="0.0001" value="0.08" oninput="calcSingle()"></div>
+    <div class="field" id="si-m-field"><label>Comp. periods/year m</label><input type="number" id="si-m" value="1" min="1" oninput="calcSingle()"></div>
+    <div class="field"><label>Term n (years)</label><input type="number" id="si-n" step="0.001" value="3" oninput="calcSingle()"></div>
+  </div>
+
+  <div class="error-box" id="si-error"></div>
+  <div class="result-strip" id="si-result" style="display:none">
+    <div class="rs-label" id="si-res-label">Result</div>
+    <div class="rs-main"><div class="rs-val" id="si-res-val">—</div></div>
+    <div class="rs-sub" id="si-res-sub"></div>
+  </div>
+  <div class="chart-row">
+    <div class="chart-wrap">
+      <div class="chart-title">Investment growth over time</div>
+      <canvas id="si-growth-chart"></canvas>
+    </div>
+    <div class="chart-wrap">
+      <div class="chart-title">Interest earned vs principal</div>
+      <canvas id="si-split-chart"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="module-panel" id="mod-levelann" data-breadcrumb-group="Basic" data-breadcrumb-name="Level annuity">
+  <p class="module-title">Level annuity — AV / PV / X / n / i</p>
+  <p class="module-sub">Equal periodic payments. Arrears (end of period) or Advance (start). Annuity Solver-style: solve for any one variable.</p>
+
+  <div class="input-grid">
+    <div class="field"><label>Solve for</label><select id="la-solve" onchange="calcLevelAnn()">
+      <option value="av">Accumulated value (AV)</option>
+      <option value="pv">Present value (PV)</option>
+      <option value="x-from-av">Payment X (from AV)</option>
+      <option value="x-from-pv">Payment X (from PV)</option>
+      <option value="n-from-av">Term n (from AV)</option>
+      <option value="n-from-pv">Term n (from PV)</option>
+      <option value="i">Rate i (iterative)</option>
+    </select></div>
+    <div class="field"><label>Payment timing</label><select id="la-timing" onchange="calcLevelAnn()">
+      <option value="arrears">Arrears (end of period)</option>
+      <option value="advance">Advance (start of period)</option>
+    </select></div>
+  </div>
+  <div class="input-grid">
+    <div class="field"><label>Payment X — R</label><input type="number" id="la-x" step="0.01" value="1000" oninput="calcLevelAnn()" placeholder="blank if solving"></div>
+    <div class="field"><label>AV / FV — R</label><input type="number" id="la-av" step="0.01" oninput="calcLevelAnn()" placeholder="blank if solving"></div>
+    <div class="field"><label>PV — R</label><input type="number" id="la-pv" step="0.01" oninput="calcLevelAnn()" placeholder="blank if solving"></div>
+    <div class="field"><label>Nominal rate r (decimal)</label><input type="number" id="la-r" step="0.0001" value="0.09" oninput="calcLevelAnn()"></div>
+    <div class="field"><label>Comp. periods/year m</label><input type="number" id="la-m" value="12" min="1" oninput="calcLevelAnn()"></div>
+    <div class="field"><label>Payments/year p</label><input type="number" id="la-p" value="12" min="1" oninput="calcLevelAnn()"></div>
+    <div class="field"><label>Term n (years)</label><input type="number" id="la-n" step="0.001" value="5" oninput="calcLevelAnn()"></div>
+  </div>
+
+  <div class="error-box" id="la-error"></div>
+  <div class="result-strip" id="la-result" style="display:none">
+    <div class="rs-label" id="la-res-label">Result</div>
+    <div class="rs-main"><div class="rs-val" id="la-res-val">—</div></div>
+    <div class="rs-sub" id="la-res-sub"></div>
+  </div>
+  <div class="chart-row">
+    <div class="chart-wrap">
+      <div class="chart-title">Accumulated value growth by year</div>
+      <canvas id="la-growth-chart"></canvas>
+    </div>
+    <div class="chart-wrap">
+      <div class="chart-title">Rate comparison — AV vs interest rate</div>
+      <canvas id="la-rate-chart"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="module-panel" id="mod-incann" data-breadcrumb-group="Basic" data-breadcrumb-name="Increasing annuity">
+  <p class="module-title">Increasing annuity — AV / PV</p>
+  <p class="module-sub">Payments grow at rate j, either every period (k=1) or every k periods.</p>
+
+  <div class="input-grid">
+    <div class="field"><label>Solve for</label><select id="ia-solve" onchange="calcIncAnn()">
+      <option value="av">Accumulated value (AV)</option>
+      <option value="pv">Present value (PV)</option>
+    </select></div>
+    <div class="field"><label>Payment timing</label><select id="ia-timing" onchange="calcIncAnn()">
+      <option value="arrears">Arrears</option>
+      <option value="advance">Advance</option>
+    </select></div>
+    <div class="field"><label>Annuity type</label><select id="ia-type" onchange="calcIncAnn()">
+      <option value="every-period">Every period (k = 1)</option>
+      <option value="every-k">Every k periods</option>
+    </select></div>
+  </div>
+  <div class="input-grid">
+    <div class="field"><label>First payment X — R</label><input type="number" id="ia-x" step="0.01" value="6000" oninput="calcIncAnn()"></div>
+    <div class="field"><label>Nominal rate r (decimal)</label><input type="number" id="ia-r" step="0.0001" value="0.06" oninput="calcIncAnn()"></div>
+    <div class="field"><label>Comp. periods/year m</label><input type="number" id="ia-m" value="12" min="1" oninput="calcIncAnn()"></div>
+    <div class="field"><label>Payments/year p</label><input type="number" id="ia-p" value="12" min="1" oninput="calcIncAnn()"></div>
+    <div class="field"><label>Growth rate j (decimal)</label><input type="number" id="ia-j" step="0.0001" value="0.05" oninput="calcIncAnn()"></div>
+    <div class="field"><label>Group size k (periods)</label><input type="number" id="ia-k" value="12" min="1" oninput="calcIncAnn()"></div>
+    <div class="field"><label>Term n (years)</label><input type="number" id="ia-n" step="0.001" value="6" oninput="calcIncAnn()"></div>
+  </div>
+
+  <div class="error-box" id="ia-error"></div>
+  <div class="result-strip" id="ia-result" style="display:none">
+    <div class="rs-label" id="ia-res-label">Result</div>
+    <div class="rs-main"><div class="rs-val" id="ia-res-val">—</div></div>
+    <div class="rs-sub" id="ia-res-sub"></div>
+  </div>
+</div>
+
+<div class="module-panel" id="mod-loan" data-breadcrumb-group="Extra" data-breadcrumb-name="Loan &amp; amortisation">
+  <p class="module-title">Loan amortisation</p>
+  <p class="module-sub">Payment, interest/capital split, term summary, and full amortisation table.</p>
+
+  <div class="input-grid">
+    <div class="field"><label>Loan principal P — R</label><input type="number" id="lo-p" step="0.01" value="250000" oninput="calcLoan()"></div>
+    <div class="field"><label>Nominal rate r (decimal)</label><input type="number" id="lo-r" step="0.0001" value="0.11" oninput="calcLoan()"></div>
+    <div class="field"><label>Comp. periods/year m</label><input type="number" id="lo-m" value="12" min="1" oninput="calcLoan()"></div>
+    <div class="field"><label>Payments/year p</label><input type="number" id="lo-p2" value="12" min="1" oninput="calcLoan()"></div>
+    <div class="field"><label>Term n (years)</label><input type="number" id="lo-n" step="0.001" value="20" oninput="calcLoan()"></div>
+    <div class="field"><label>Payment timing</label><select id="lo-timing" onchange="calcLoan()">
+      <option value="arrears">Arrears</option>
+      <option value="advance">Advance</option>
+    </select></div>
+  </div>
+
+  <div class="section-label">Term summary</div>
+  <div class="cols2">
+    <div class="field"><label>From period T1</label><input type="number" id="lo-t1" value="1" min="1" oninput="calcLoan()"></div>
+    <div class="field"><label>To period T2</label><input type="number" id="lo-t2" value="12" min="1" oninput="calcLoan()"></div>
+  </div>
+
+  <div class="error-box" id="lo-error"></div>
+  <div id="lo-results" style="display:none">
+    <div class="results-grid" id="lo-res-grid"></div>
+    <div class="chart-row">
+      <div class="chart-wrap">
+        <div class="chart-title">Outstanding balance over time</div>
+        <canvas id="lo-balance-chart"></canvas>
+      </div>
+      <div class="chart-wrap">
+        <div class="chart-title">Interest vs capital repaid (per year)</div>
+        <canvas id="lo-split-chart"></canvas>
+      </div>
+    </div>
+    <div class="section-label">Amortisation table (first 36 periods)</div>
+    <div class="table-wrap"><table id="lo-table">
+      <thead><tr><th>Period</th><th>Balance start</th><th>Interest</th><th>Capital</th><th>Payment</th><th>Balance end</th></tr></thead>
+      <tbody id="lo-tbody"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<div class="module-panel" id="mod-continuous" data-breadcrumb-group="Extra" data-breadcrumb-name="Continuous interest">
+  <p class="module-title">Continuous interest &amp; force of interest</p>
+  <p class="module-sub">δ = force of interest. AV = PV × e^(δn). Also covers continuous annuities.</p>
+
+  <div class="seg-control" id="ct-type-seg">
+    <button class="seg-btn active" data-val="single">Single investment</button>
+    <button class="seg-btn" data-val="annuity">Continuous annuity</button>
+  </div>
+
+  <div class="input-grid">
+    <div class="field"><label>Solve for</label><select id="ct-solve" onchange="calcContinuous()">
+      <option value="av">AV (future value)</option>
+      <option value="pv">PV (present value)</option>
+      <option value="delta">Force of interest δ</option>
+      <option value="n">Term n</option>
+      <option value="x">Payment rate X (annuity)</option>
+    </select></div>
+  </div>
+  <div class="input-grid">
+    <div class="field"><label>PV — R</label><input type="number" id="ct-pv" step="0.01" value="10000" oninput="calcContinuous()" placeholder="blank if solving"></div>
+    <div class="field"><label>AV — R</label><input type="number" id="ct-av" step="0.01" oninput="calcContinuous()" placeholder="blank if solving"></div>
+    <div class="field"><label>Force of interest δ</label><input type="number" id="ct-delta" step="0.0001" value="0.07" oninput="calcContinuous()" placeholder="blank if solving"></div>
+    <div class="field"><label>Term n (years)</label><input type="number" id="ct-n" step="0.001" value="4" oninput="calcContinuous()" placeholder="blank if solving"></div>
+    <div class="field" id="ct-x-field" style="display:none"><label>Payment rate X/year — R</label><input type="number" id="ct-x" step="0.01" oninput="calcContinuous()" placeholder="blank if solving"></div>
+  </div>
+
+  <div class="error-box" id="ct-error"></div>
+  <div class="result-strip" id="ct-result" style="display:none">
+    <div class="rs-label" id="ct-res-label">Result</div>
+    <div class="rs-main"><div class="rs-val" id="ct-res-val">—</div></div>
+    <div class="rs-sub" id="ct-res-sub"></div>
+  </div>
+</div>
+
+<div class="module-panel" id="mod-simpledisc" data-breadcrumb-group="Extra" data-breadcrumb-name="Simple / discount">
+  <p class="module-title">Simple interest &amp; bank discount</p>
+  <p class="module-sub">Simple interest r, simple discount d, and conversions between them and EAR.</p>
+
+  <div class="input-grid">
+    <div class="field"><label>Calculation type</label><select id="sd-type" onchange="calcSimpleDisc()">
+      <option value="si-av">Simple interest → AV</option>
+      <option value="si-pv">Simple interest → PV</option>
+      <option value="disc-pv">Bank discount → proceeds (PV)</option>
+      <option value="r-to-d">Convert r → d</option>
+      <option value="d-to-r">Convert d → r</option>
+      <option value="r-to-ear">Simple r → EAR</option>
+      <option value="ear-to-r">EAR → simple r</option>
+      <option value="infl">Inflation adjustment</option>
+    </select></div>
+  </div>
+  <div class="input-grid">
+    <div class="field"><label>Amount / PV — R</label><input type="number" id="sd-pv" step="0.01" value="10000" oninput="calcSimpleDisc()"></div>
+    <div class="field"><label>Rate r or d (decimal)</label><input type="number" id="sd-rate" step="0.0001" value="0.09" oninput="calcSimpleDisc()"></div>
+    <div class="field"><label>Term n (years)</label><input type="number" id="sd-n" step="0.0001" value="0.6667" oninput="calcSimpleDisc()"></div>
+    <div class="field"><label>EAR (decimal) — for EAR conversions</label><input type="number" id="sd-ear" step="0.0001" value="0.09" oninput="calcSimpleDisc()"></div>
+  </div>
+
+  <div class="error-box" id="sd-error"></div>
+  <div class="result-strip" id="sd-result" style="display:none">
+    <div class="rs-label" id="sd-res-label">Result</div>
+    <div class="rs-main"><div class="rs-val" id="sd-res-val">—</div></div>
+    <div class="rs-sub" id="sd-res-sub"></div>
+  </div>
+</div>
+
+<div class="module-panel" id="mod-varrate" data-breadcrumb-group="Bonus" data-breadcrumb-name="Variable rate solver">
+  <p class="module-title">Variable rate solver <span class="tag gold">Bonus</span></p>
+  <p class="module-sub">Chain up to 6 sub-periods with different rate types into one AV. Also solves for a missing rate.</p>
+
+  <div class="field" style="max-width:220px;margin-bottom:14px">
+    <label>Initial capital C — R</label>
+    <input type="number" id="vr-c" step="0.01" value="10000" oninput="calcVarRate()">
+  </div>
+  <div id="vr-periods"></div>
+  <div style="display:flex;gap:10px;margin:10px 0 6px">
+    <button class="btn btn-gold" onclick="vrAddPeriod()"><i class="ti ti-plus" aria-hidden="true"></i> Add period</button>
+  </div>
+
+  <div class="result-strip" id="vr-av-result">
+    <div class="rs-label">Final accumulated value</div>
+    <div class="rs-main"><div class="rs-val" id="vr-av-val">—</div></div>
+    <div class="rs-sub" id="vr-av-sub"></div>
+  </div>
+
+  <hr class="divider">
+  <div class="section-label">Solve for unknown rate (one period missing)</div>
+  <div class="input-grid">
+    <div class="field"><label>Overall EAR (decimal)</label><input type="number" id="vr-ear" step="0.0001" value="0.09" oninput="calcUnknownRate()"></div>
+    <div class="field"><label>Total term (years)</label><input type="number" id="vr-total-n" step="0.001" value="4.5" oninput="calcUnknownRate()"></div>
+    <div class="field"><label>Unknown rate type</label><select id="vr-unk-type" onchange="calcUnknownRate()">
+      <option value="nominal">Nominal i(m)</option>
+      <option value="periodic">Effective periodic</option>
+      <option value="ear">EAR</option>
+      <option value="force">Force of interest δ</option>
+    </select></div>
+    <div class="field"><label>Unknown period m</label><input type="number" id="vr-unk-m" value="1" min="1" oninput="calcUnknownRate()"></div>
+    <div class="field"><label>Unknown period duration (yrs)</label><input type="number" id="vr-unk-n" step="0.001" value="2" oninput="calcUnknownRate()"></div>
+  </div>
+  <div class="info-box">Fill the <b>known</b> periods above, then this block backs out the missing rate: GF_unknown = GF_total ÷ GF_known.</div>
+
+  <div class="error-box" id="vr-error"></div>
+  <div class="result-strip" id="vr-result" style="display:none">
+    <div class="rs-label" id="vr-res-label">Result</div>
+    <div class="rs-main"><div class="rs-val" id="vr-res-val">—</div></div>
+    <div class="rs-sub" id="vr-res-sub"></div>
+  </div>
+</div>
+
+<div class="module-panel" id="mod-multiinv" data-breadcrumb-group="Bonus" data-breadcrumb-name="Multi-investment">
+  <p class="module-title">Multi-investment calculator <span class="tag gold">Bonus</span></p>
+  <p class="module-sub">Combine up to 5 lump-sum investments across up to 4 rate periods into one FV or PV.</p>
+
+  <div class="seg-control" id="mi-mode-seg">
+    <button class="seg-btn active" data-val="fv">Future value</button>
+    <button class="seg-btn" data-val="pv">Present value</button>
+  </div>
+
+  <div class="section-label">Rate periods (up to 4)</div>
+  <div id="mi-rate-periods"></div>
+
+  <div class="section-label">Investments (up to 5)</div>
+  <div id="mi-investments"></div>
+  <div style="display:flex;gap:10px;margin:10px 0">
+    <button class="btn btn-gold" onclick="miAddInv()"><i class="ti ti-plus" aria-hidden="true"></i> Add investment</button>
+  </div>
+
+  <div class="error-box" id="mi-error"></div>
+  <div id="mi-result">
+    <div class="results-grid" id="mi-res-grid"></div>
+    <div class="table-wrap"><table id="mi-table">
+      <thead><tr><th>#</th><th>Amount</th><th>Growth factor</th><th>FV / PV</th></tr></thead>
+      <tbody id="mi-tbody"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<div class="module-panel" id="mod-phased" data-breadcrumb-group="Bonus" data-breadcrumb-name="Phased annuity">
+  <p class="module-title">Phased annuity accumulator <span class="tag gold">Bonus</span></p>
+  <p class="module-sub">Up to 4 phases — each with its own payment, rate, timing, and optional growth. Forward-accumulates to one final date.</p>
+
+  <div class="field" style="max-width:220px;margin-bottom:14px">
+    <label>Initial lump sum C₀ — R</label>
+    <input type="number" id="ph-c0" step="0.01" value="0" oninput="calcPhased()">
+  </div>
+  <div id="ph-phases"></div>
+  <div style="display:flex;gap:10px;margin:10px 0">
+    <button class="btn btn-gold" onclick="phAddPhase()"><i class="ti ti-plus" aria-hidden="true"></i> Add phase</button>
+  </div>
+
+  <div class="error-box" id="ph-error"></div>
+  <div class="result-strip" id="ph-result">
+    <div class="rs-label">Final accumulated value</div>
+    <div class="rs-main"><div class="rs-val" id="ph-res-val">—</div></div>
+    <div class="rs-sub" id="ph-res-sub"></div>
+  </div>
+  <div id="ph-breakdown" class="table-wrap" style="display:none">
+    <table><thead><tr><th>Phase</th><th>Phase AV</th><th>Forward growth factor</th><th>Contribution at final date</th></tr></thead>
+    <tbody id="ph-tbody"></tbody></table>
+  </div>
+</div>
+
+<div class="module-panel" id="mod-retire" data-breadcrumb-group="Bonus" data-breadcrumb-name="Retirement">
+  <p class="module-title">Retirement planning <span class="tag gold">Bonus</span></p>
+  <p class="module-sub">Find the monthly saving X to fund an inflation-growing withdrawal stream. v2 adds a second scenario and shortfall solver.</p>
+
+  <div class="input-grid">
+    <div class="field"><label>Version</label><select id="rt-ver" onchange="rtToggle();calcRetire()">
+      <option value="v1">v1 — single scenario</option>
+      <option value="v2">v2 — two scenarios + shortfall</option>
+    </select></div>
+    <div class="field"><label>Goal type (v2)</label><select id="rt-goal" onchange="calcRetire()">
+      <option value="income">Retirement income stream</option>
+      <option value="lumpsum">Lump-sum target</option>
+    </select></div>
+  </div>
+
+  <div class="section-label">Person 1</div>
+  <div class="input-grid" id="rt-p1">
+    <div class="field"><label>Nominal rate r (decimal)</label><input type="number" id="rt1-r" step="0.0001" value="0.09" oninput="calcRetire()"></div>
+    <div class="field"><label>Comp. periods m</label><input type="number" id="rt1-m" value="12" min="1" oninput="calcRetire()"></div>
+    <div class="field"><label>Payment freq. p</label><input type="number" id="rt1-p" value="12" min="1" oninput="calcRetire()"></div>
+    <div class="field"><label>Saving horizon n1 (yrs)</label><input type="number" id="rt1-n1" step="0.001" value="40" oninput="calcRetire()"></div>
+    <div class="field"><label>Withdrawal horizon n2 (yrs)</label><input type="number" id="rt1-n2" step="0.001" value="20" oninput="calcRetire()"></div>
+    <div class="field"><label>Initial lump sum P₀ — R</label><input type="number" id="rt1-p0" step="0.01" value="1000" oninput="calcRetire()"></div>
+    <div class="field"><label>Inflation rate f (decimal)</label><input type="number" id="rt1-f" step="0.0001" value="0.06" oninput="calcRetire()"></div>
+    <div class="field"><label>First withdrawal W₀ — R</label><input type="number" id="rt1-w0" step="0.01" value="4000" oninput="calcRetire()"></div>
+    <div class="field" id="rt1-target-field" style="display:none"><label>Lump-sum target — R</label><input type="number" id="rt1-target" step="0.01" value="1000000" oninput="calcRetire()"></div>
+  </div>
+
+  <div id="rt-p2-block" style="display:none">
+    <div class="section-label">Person 2</div>
+    <div class="input-grid" id="rt-p2">
+      <div class="field"><label>Nominal rate r (decimal)</label><input type="number" id="rt2-r" step="0.0001" value="0.06" oninput="calcRetire()"></div>
+      <div class="field"><label>Comp. periods m</label><input type="number" id="rt2-m" value="12" min="1" oninput="calcRetire()"></div>
+      <div class="field"><label>Payment freq. p</label><input type="number" id="rt2-p" value="12" min="1" oninput="calcRetire()"></div>
+      <div class="field"><label>Saving horizon n1 (yrs)</label><input type="number" id="rt2-n1" step="0.001" value="30" oninput="calcRetire()"></div>
+      <div class="field"><label>Withdrawal horizon n2 (yrs)</label><input type="number" id="rt2-n2" step="0.001" value="20" oninput="calcRetire()"></div>
+      <div class="field"><label>Initial lump sum P₀ — R</label><input type="number" id="rt2-p0" step="0.01" value="0" oninput="calcRetire()"></div>
+      <div class="field"><label>Inflation rate f (decimal)</label><input type="number" id="rt2-f" step="0.0001" value="0.04" oninput="calcRetire()"></div>
+      <div class="field"><label>First withdrawal W₀ — R</label><input type="number" id="rt2-w0" step="0.01" value="4000" oninput="calcRetire()"></div>
+      <div class="field" id="rt2-target-field" style="display:none"><label>Lump-sum target — R</label><input type="number" id="rt2-target" step="0.01" value="1000000" oninput="calcRetire()"></div>
+    </div>
+    <div class="section-label">Shortfall solver</div>
+    <div class="input-grid">
+      <div class="field"><label>Already saving X (per period) — R</label><input type="number" id="rt-known-x" step="0.01" value="6000" oninput="calcRetire()"></div>
+      <div class="field"><label>Bonus payment freq. p_bonus</label><input type="number" id="rt-bp" value="1" min="1" oninput="calcRetire()"></div>
+      <div class="field"><label>Bonus growth j_bonus</label><input type="number" id="rt-bj" step="0.0001" value="0.05" oninput="calcRetire()"></div>
+    </div>
+  </div>
+
+  <div class="error-box" id="rt-error"></div>
+  <div id="rt-result">
+    <div class="results-grid" id="rt-res-grid"></div>
+  </div>
+</div>
+
+<div class="module-panel" id="mod-sensitivity" data-breadcrumb-group="Bonus" data-breadcrumb-name="Sensitivity">
+  <p class="module-title">Sensitivity analysis <span class="tag gold">Bonus</span></p>
+  <p class="module-sub">See how the retirement first-payment X changes as rate or inflation varies. Uses the Retirement v1 base case.</p>
+
+  <div class="info-box">Change the base inputs below — tables rebuild live.</div>
+  <div class="input-grid">
+    <div class="field"><label>Base nominal rate r</label><input type="number" id="sa-r" step="0.0001" value="0.09" oninput="calcSensitivity()"></div>
+    <div class="field"><label>Base inflation f</label><input type="number" id="sa-f" step="0.0001" value="0.06" oninput="calcSensitivity()"></div>
+    <div class="field"><label>m (comp. periods)</label><input type="number" id="sa-m" value="12" min="1" oninput="calcSensitivity()"></div>
+    <div class="field"><label>p (payment freq.)</label><input type="number" id="sa-p" value="12" min="1" oninput="calcSensitivity()"></div>
+    <div class="field"><label>n1 (saving yrs)</label><input type="number" id="sa-n1" value="40" oninput="calcSensitivity()"></div>
+    <div class="field"><label>n2 (withdrawal yrs)</label><input type="number" id="sa-n2" value="20" oninput="calcSensitivity()"></div>
+    <div class="field"><label>P₀ (initial lump sum)</label><input type="number" id="sa-p0" value="1000" oninput="calcSensitivity()"></div>
+    <div class="field"><label>W₀ (first withdrawal)</label><input type="number" id="sa-w0" value="4000" oninput="calcSensitivity()"></div>
+  </div>
+
+  <div id="sa-results">
+    <div class="chart-row">
+      <div class="chart-wrap">
+        <div class="chart-title">First payment X vs interest rate</div>
+        <canvas id="sa-rate-chart"></canvas>
+      </div>
+      <div class="chart-wrap">
+        <div class="chart-title">First payment X vs inflation</div>
+        <canvas id="sa-infl-chart"></canvas>
+      </div>
+    </div>
+    <div class="section-label">Interest rate sensitivity (inflation fixed at base)</div>
+    <div class="table-wrap"><table id="sa-rate-table">
+      <thead><tr><th>Nominal rate r</th><th>First payment X</th><th>vs base</th></tr></thead>
+      <tbody id="sa-rate-body"></tbody>
+    </table></div>
+    <div class="section-label">Inflation sensitivity (rate fixed at base)</div>
+    <div class="table-wrap"><table id="sa-infl-table">
+      <thead><tr><th>Inflation f</th><th>First payment X</th><th>vs base</th></tr></thead>
+      <tbody id="sa-infl-body"></tbody>
+    </table></div>
+  </div>
+</div>
+
+
+    </div>
+  </main>
+</div>
+
+<script>
+const ICONS = {
+'arrows-exchange': '<path d="M3 7h13l-3-3"/><path d="M3 7l3 3"/><path d="M21 17H8l3 3"/><path d="M21 17l-3 3"/>',
+'coin': '<circle cx="12" cy="12" r="9"/><path d="M9 14a3.5 4 0 0 0 3 2c2 0 3-1 3-2.5S13 11 12 11s-3-1-3-2.5S10 6 12 6a3.5 4 0 0 1 3 2"/>',
+'calendar-repeat': '<path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M16 3v4M8 3v4M4 11h16"/><path d="M9.5 17.5a2.5 2.5 0 1 0 0-3.5M9.5 14h2v2"/>',
+'trending-up': '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+'building-bank': '<path d="M3 21h18M4 18h16M6 10v8M10 10v8M14 10v8M18 10v8M12 3L4 8h16z"/>',
+'wave-sine': '<path d="M3 12c1.5-4 3.5-4 5 0s3.5 4 5 0 3.5-4 5 0 3.5 4 5 0"/>',
+'percentage': '<path d="M17 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M7 7m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M6 18L18 6"/>',
+'route': '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M6 17V8a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v2"/>',
+'stack': '<path d="M12 4l8 4-8 4-8-4 8-4z"/><path d="M4 12l8 4 8-4M4 16l8 4 8-4"/>',
+'layers-difference': '<path d="M5 8l7-4 7 4-7 4-7-4z"/><path d="M5 12l7 4 7-4M5 16l7 4 7-4"/>',
+'beach': '<path d="M2 20h20M12 14V4M12 4c-4 0-7 3-7 7M12 4c4 0 7 3 7 7"/><path d="M5 17l-1-3M19 17l1-3"/>',
+'chart-dots': '<path d="M4 20V4M4 20h16"/><circle cx="8" cy="14" r="1"/><circle cx="12" cy="9" r="1"/><circle cx="16" cy="12" r="1"/><circle cx="19" cy="7" r="1"/><path d="M8 14l4-5 4 3 3-5"/>',
+'chevron-right': '<path d="M9 6l6 6-6 6"/>',
+'plus': '<path d="M12 5v14M5 12h14"/>',
+'x': '<path d="M18 6L6 18M6 6l12 12"/>',
+};
+function svgIcon(name, size){
+  const s = size || 16;
+  return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]||''}</svg>`;
+}
+function renderIcons(){
+  document.querySelectorAll('i.ti').forEach(el=>{
+    const cls = Array.from(el.classList).find(c=>c.startsWith('ti-'));
+    if(!cls) return;
+    const name = cls.replace('ti-','');
+    const span = document.createElement('span');
+    span.className = 'icon-inline';
+    span.innerHTML = svgIcon(name);
+    span.style.display='inline-flex';
+    span.style.verticalAlign='-3px';
+    el.replaceWith(span);
+  });
+}
+
+const $ = id => document.getElementById(id);
+const fmt = (v,dp=2) => isNaN(v)||!isFinite(v) ? '—' : 'R ' + Number(v).toLocaleString('en-ZA',{minimumFractionDigits:dp,maximumFractionDigits:dp});
+const fmtPct = (v,dp=4) => isNaN(v)||!isFinite(v) ? '—' : (v*100).toFixed(dp)+'%';
+const showErr = (id,msg) => { const el=$(id); el.textContent=msg; el.style.display='block'; };
+const hideErr = id => { const el=$(id); if(el) el.style.display='none'; };
+const segValue = (containerId) => { const c=$(containerId); const active=c.querySelector('.seg-btn.active'); return active?active.dataset.val:null; };
+
+/* ---------- Navigation ---------- */
+document.querySelectorAll('.nav-item').forEach(item=>{
+  item.addEventListener('click',()=>{
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+    document.querySelectorAll('.module-panel').forEach(p=>p.classList.remove('active'));
+    item.classList.add('active');
+    const mod = item.dataset.mod;
+    const panel = $('mod-'+mod);
+    panel.classList.add('active');
+    $('breadcrumb-current').textContent = panel.dataset.breadcrumbName;
+    document.getElementById('breadcrumb').firstChild.textContent = panel.dataset.breadcrumbGroup + ' ';
+    window.scrollTo(0,0);
+  });
+});
+
+/* ---------- Segmented controls ---------- */
+document.querySelectorAll('.seg-control').forEach(seg=>{
+  seg.querySelectorAll('.seg-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      seg.querySelectorAll('.seg-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      if(seg.id==='si-method-seg'){ siToggle(); calcSingle(); }
+      if(seg.id==='ct-type-seg'){ ctToggle(); calcContinuous(); }
+      if(seg.id==='mi-mode-seg'){ calcMultiInv(); }
+    });
+  });
+});
+
+function earToRate(ear, type, m) {
+  if(type==='ear') return ear;
+  if(type==='force') return Math.log(1+ear);
+  if(type==='periodic') return Math.pow(1+ear, 1/m) - 1;
+  if(type==='nominal') return m*(Math.pow(1+ear, 1/m) - 1);
+}
+function rateToEAR(rate, type, m) {
+  if(type==='ear') return rate;
+  if(type==='force') return Math.exp(rate)-1;
+  if(type==='periodic') return Math.pow(1+rate, m) - 1;
+  if(type==='nominal') return Math.pow(1+rate/m, m) - 1;
+}
+function effPeriodic(r, m, p) { const ear=Math.pow(1+r/m,m)-1; return Math.pow(1+ear,1/p)-1; }
+function makeResultCard(label, value) {
+  const d = document.createElement('div');
+  d.className = 'result-card';
+  d.innerHTML = `<div class="label">${label}</div><div class="value">${value}</div>`;
+  return d;
+}
+function makeStep(num, text, formula) {
+  const d = document.createElement('div');
+  d.className = 'step-row';
+  d.innerHTML = `<div class="step-num">${num}</div><div class="step-text">${text}${formula?`<span class="step-formula">${formula}</span>`:''}</div>`;
+  return d;
+}
+
+/* ===================== RATE CONVERSIONS ===================== */
+function rcToggleM(){
+  const t = $('rc-given').value;
+  $('rc-m-given-wrap').style.opacity = (t==='ear'||t==='force') ? '.35' : '1';
+  $('rc-m-given-wrap').style.pointerEvents = (t==='ear'||t==='force') ? 'none' : 'auto';
+}
+function rcToggleMReq(){
+  const t = $('rc-req').value;
+  $('rc-m-req-wrap').style.opacity = (t==='ear'||t==='force') ? '.35' : '1';
+  $('rc-m-req-wrap').style.pointerEvents = (t==='ear'||t==='force') ? 'none' : 'auto';
+}
+function calcRateConv() {
+  const rate = parseFloat($('rc-rate').value);
+  const gType = $('rc-given').value;
+  const rType = $('rc-req').value;
+  const mGiven = parseFloat($('rc-m-given')?.value || $('rc-m').value) || 1;
+  const mReq = parseFloat($('rc-m-req').value) || 1;
+  if(isNaN(rate)) return;
+  const ear = rateToEAR(rate, gType, mGiven);
+  const result = earToRate(ear, rType, mReq);
+  const labels={nominal:'Nominal i(m)',periodic:'Effective periodic rate',ear:'Effective annual rate',force:'Force of interest δ'};
+  $('rc-res-label').textContent = labels[rType];
+  $('rc-res-val').textContent = fmtPct(result);
+
+  const grid = $('rc-mini-grid'); grid.innerHTML='';
+  const items = [
+    ['Nominal i(12)', fmtPct(12*(Math.pow(1+ear,1/12)-1))],
+    ['EAR', fmtPct(ear)],
+    ['Force δ', fmtPct(Math.log(1+ear))],
+    ['Eff. periodic (12)', fmtPct(Math.pow(1+ear,1/12)-1)],
+  ];
+  items.forEach(([l,v])=>grid.appendChild(makeResultCard(l,v)));
+
+  const stepsWrap = $('rc-steps'); stepsWrap.innerHTML='';
+  let n=1;
+  if(gType!=='ear'){
+    if(gType==='nominal') stepsWrap.appendChild(makeStep(n++, `Convert nominal <b>${fmtPct(rate)}</b> with m = ${mGiven} to EAR`, `EAR = (1 + ${rate.toFixed(4)}/${mGiven})^${mGiven} − 1 = ${fmtPct(ear,6)}`));
+    else if(gType==='force') stepsWrap.appendChild(makeStep(n++, `Convert force δ = <b>${fmtPct(rate)}</b> to EAR`, `EAR = e^δ − 1 = ${fmtPct(ear,6)}`));
+    else if(gType==='periodic') stepsWrap.appendChild(makeStep(n++, `Convert effective periodic <b>${fmtPct(rate)}</b> with m = ${mGiven} to EAR`, `EAR = (1 + ${rate.toFixed(6)})^${mGiven} − 1 = ${fmtPct(ear,6)}`));
+  }
+  if(rType!=='ear'){
+    if(rType==='nominal') stepsWrap.appendChild(makeStep(n++, `Convert EAR <b>${fmtPct(ear,6)}</b> to nominal i(${mReq})`, `i(${mReq}) = ${mReq} × ((1+EAR)^(1/${mReq}) − 1) = ${fmtPct(result,6)}`));
+    else if(rType==='force') stepsWrap.appendChild(makeStep(n++, `Convert EAR <b>${fmtPct(ear,6)}</b> to force of interest`, `δ = ln(1+EAR) = ${fmtPct(result,6)}`));
+    else if(rType==='periodic') stepsWrap.appendChild(makeStep(n++, `Convert EAR <b>${fmtPct(ear,6)}</b> to effective periodic (m=${mReq})`, `i(${mReq})/${mReq} = (1+EAR)^(1/${mReq}) − 1 = ${fmtPct(result,6)}`));
+  }
+  if(n===1) stepsWrap.appendChild(makeStep(1, 'Given rate is already an EAR', `Result = ${fmtPct(ear,6)}`));
+  $('rc-working').style.display='block';
+  drawRateConvCharts();
+}
+
+/* ===================== SINGLE INVESTMENT ===================== */
+function siToggle() {
+  const isSimple = segValue('si-method-seg')==='simple';
+  $('si-m-field').style.display = isSimple ? 'none' : '';
+}
+function calcSingle() {
+  hideErr('si-error');
+  const method = segValue('si-method-seg');
+  const solve = $('si-solve').value;
+  const pv = parseFloat($('si-pv').value);
+  const av = parseFloat($('si-av').value);
+  const r = parseFloat($('si-rate').value);
+  const m = parseFloat($('si-m').value)||1;
+  const n = parseFloat($('si-n').value);
+  let res, label, sub;
+  if(method==='compound') {
+    const i = isNaN(r) ? NaN : (Math.pow(1+r/m, m)-1);
+    if(solve==='av') {
+      if(isNaN(pv)||isNaN(r)||isNaN(n)) return showErr('si-error','Enter PV, rate, and n.');
+      res = pv * Math.pow(1+i, n); label='Accumulated value (AV)'; sub=`Interest earned: ${fmt(res-pv)}`;
+    } else if(solve==='pv') {
+      if(isNaN(av)||isNaN(r)||isNaN(n)) return showErr('si-error','Enter AV, rate, and n.');
+      res = av * Math.pow(1+i, -n); label='Present value (PV)'; sub=`Discount: ${fmt(av-res)}`;
+    } else if(solve==='rate') {
+      if(isNaN(pv)||isNaN(av)||isNaN(n)) return showErr('si-error','Enter PV, AV, and n.');
+      const iEff = Math.pow(av/pv, 1/n)-1;
+      const nom = m*(Math.pow(1+iEff,1/m)-1);
+      res=nom; label='Nominal rate r'; sub=`EAR = ${fmtPct(iEff)}`;
+    } else {
+      if(isNaN(pv)||isNaN(av)||isNaN(r)) return showErr('si-error','Enter PV, AV, and rate.');
+      const i2 = Math.pow(1+r/m, m)-1;
+      res = Math.log(av/pv)/Math.log(1+i2); label='Term n (years)'; sub=`${(res*m).toFixed(2)} compounding periods`;
+    }
+  } else {
+    if(solve==='av') {
+      if(isNaN(pv)||isNaN(r)||isNaN(n)) return showErr('si-error','Enter PV, rate, and n.');
+      res = pv*(1+r*n); label='AV (simple interest)'; sub=`Interest = ${fmt(res-pv)}`;
+    } else if(solve==='pv') {
+      if(isNaN(av)||isNaN(r)||isNaN(n)) return showErr('si-error','Enter AV, rate, and n.');
+      res = av/(1+r*n); label='PV (simple interest)'; sub=`Discount = ${fmt(av-res)}`;
+    } else if(solve==='rate') {
+      if(isNaN(pv)||isNaN(av)||isNaN(n)) return showErr('si-error','Enter PV, AV, and n.');
+      res = (av/pv-1)/n; label='Simple interest rate r'; sub='';
+    } else {
+      if(isNaN(pv)||isNaN(av)||isNaN(r)) return showErr('si-error','Enter PV, AV, and rate.');
+      res = (av/pv-1)/r; label='Term n (years)'; sub='';
+    }
+  }
+  $('si-res-label').textContent = label;
+  $('si-res-val').textContent = solve==='rate' ? fmtPct(res) : (solve==='n' ? res.toFixed(4)+' years' : fmt(res));
+  $('si-res-sub').textContent = sub||'';
+  $('si-result').style.display='block';
+  drawSingleCharts();
+}
+
+/* ===================== LEVEL ANNUITY ===================== */
+function calcLevelAnn() {
+  hideErr('la-error');
+  const solve = $('la-solve').value;
+  const timing = $('la-timing').value;
+  const x = parseFloat($('la-x').value);
+  const avIn = parseFloat($('la-av').value);
+  const pvIn = parseFloat($('la-pv').value);
+  const r = parseFloat($('la-r').value);
+  const m = parseFloat($('la-m').value)||12;
+  const p = parseFloat($('la-p').value)||12;
+  const n = parseFloat($('la-n').value);
+  const i = effPeriodic(r, m, p);
+  const nper = n * p;
+  const advFactor = (timing==='advance') ? (1+i) : 1;
+  let res, label, sub;
+  if(solve==='av') {
+    if(isNaN(x)||isNaN(r)||isNaN(n)) return showErr('la-error','Enter X, rate, and n.');
+    res = (x*(Math.pow(1+i,nper)-1)/i) * advFactor; label='Accumulated value (AV)';
+    sub = `Effective periodic rate: ${fmtPct(i)} | periods: ${nper.toFixed(0)}`;
+  } else if(solve==='pv') {
+    if(isNaN(x)||isNaN(r)||isNaN(n)) return showErr('la-error','Enter X, rate, and n.');
+    res = (x*(1-Math.pow(1+i,-nper))/i) * advFactor; label='Present value (PV)';
+    sub = `Effective periodic rate: ${fmtPct(i)} | periods: ${nper.toFixed(0)}`;
+  } else if(solve==='x-from-av') {
+    if(isNaN(avIn)||isNaN(r)||isNaN(n)) return showErr('la-error','Enter AV, rate, and n.');
+    const avArr = avIn / advFactor;
+    res = avArr * i / (Math.pow(1+i,nper)-1); label='Payment X (from AV)'; sub='';
+  } else if(solve==='x-from-pv') {
+    if(isNaN(pvIn)||isNaN(r)||isNaN(n)) return showErr('la-error','Enter PV, rate, and n.');
+    const pvArr = pvIn / advFactor;
+    res = pvArr * i / (1-Math.pow(1+i,-nper)); label='Payment X (from PV)'; sub='';
+  } else if(solve==='n-from-av') {
+    if(isNaN(x)||isNaN(avIn)||isNaN(r)) return showErr('la-error','Enter X, AV, and rate.');
+    const avArr = avIn / advFactor;
+    const nperSolved = Math.log(avArr*i/x+1)/Math.log(1+i);
+    res = nperSolved/p; label='Term n (years)'; sub=`${nperSolved.toFixed(2)} periods`;
+  } else if(solve==='n-from-pv') {
+    if(isNaN(x)||isNaN(pvIn)||isNaN(r)) return showErr('la-error','Enter X, PV, and rate.');
+    const pvArr = pvIn / advFactor;
+    const nperSolved = -Math.log(1-pvArr*i/x)/Math.log(1+i);
+    res = nperSolved/p; label='Term n (years)'; sub=`${nperSolved.toFixed(2)} periods`;
+  } else {
+    if(isNaN(x)||isNaN(pvIn)||isNaN(n)) return showErr('la-error','Enter X, PV, and n — rate solved iteratively.');
+    let lo=0.00001, hi=1, mid, pvCalc;
+    for(let k=0;k<200;k++) {
+      mid=(lo+hi)/2;
+      pvCalc = x*(1-Math.pow(1+mid,-nper))/mid * advFactor;
+      if(pvCalc>pvIn) lo=mid; else hi=mid;
+    }
+    const ear = Math.pow(1+mid,p)-1;
+    res=ear; label='EAR (annual rate)'; sub=`Eff. periodic: ${fmtPct(mid)}`;
+  }
+  $('la-res-label').textContent = label;
+  $('la-res-val').textContent = (solve==='i') ? fmtPct(res) : ((solve==='n-from-av'||solve==='n-from-pv') ? res.toFixed(4)+' years' : fmt(res));
+  $('la-res-sub').textContent = sub||'';
+  $('la-result').style.display='block';
+  drawLevelAnnCharts();
+}
+
+/* ===================== INCREASING ANNUITY ===================== */
+function calcIncAnn() {
+  hideErr('ia-error');
+  const solve = $('ia-solve').value;
+  const timing = $('ia-timing').value;
+  const type = $('ia-type').value;
+  const x = parseFloat($('ia-x').value);
+  const r = parseFloat($('ia-r').value);
+  const m = parseFloat($('ia-m').value)||12;
+  const p = parseFloat($('ia-p').value)||12;
+  const j = parseFloat($('ia-j').value);
+  const k = parseInt($('ia-k').value)||1;
+  const n = parseFloat($('ia-n').value);
+  if([x,r,j,n].some(isNaN)) return showErr('ia-error','Please fill all fields.');
+  const ear = Math.pow(1+r/m,m)-1;
+  const ip = Math.pow(1+ear,1/p)-1;
+  const nper = n*p;
+  const advFactor = (timing==='advance')?(1+ip):1;
+  let avArr;
+  if(type==='every-period') {
+    const jPerPeriod = j/p;
+    if(Math.abs(ip-jPerPeriod)<1e-10) avArr = x*nper*Math.pow(1+ip,nper-1);
+    else avArr = x*(Math.pow(1+ip,nper)-Math.pow(1+jPerPeriod,nper))/(ip-jPerPeriod);
+  } else {
+    const ik = Math.pow(1+ip,k)-1;
+    const G = nper/k;
+    if(Math.abs(ik-j)<1e-10) avArr = x*k*G*Math.pow(1+ip,(G-1)*k+k-1);
+    else { const sannk = (Math.pow(1+ip,k)-1)/ip; avArr = x*sannk*(Math.pow(1+ik,G)-Math.pow(1+j,G))/(ik-j); }
+  }
+  const av = avArr * advFactor;
+  const pv = av * Math.pow(1+ip,-nper);
+  const res = solve==='av' ? av : pv;
+  $('ia-res-label').textContent = solve==='av' ? 'Accumulated value (AV)' : 'Present value (PV)';
+  $('ia-res-val').textContent = fmt(res);
+  $('ia-res-sub').textContent = solve==='av' ? `PV = ${fmt(pv)}` : `AV = ${fmt(av)}`;
+  $('ia-result').style.display='block';
+}
+
+/* ===================== LOAN / AMORTISATION ===================== */
+function calcLoan() {
+  hideErr('lo-error');
+  const P = parseFloat($('lo-p').value);
+  const r = parseFloat($('lo-r').value);
+  const m = parseFloat($('lo-m').value)||12;
+  const p = parseFloat($('lo-p2').value)||12;
+  const n = parseFloat($('lo-n').value);
+  const timing = $('lo-timing').value;
+  const T1 = parseInt($('lo-t1').value)||1;
+  const T2 = parseInt($('lo-t2').value)||12;
+  if([P,r,m,p,n].some(isNaN)) return showErr('lo-error','Fill all loan fields.');
+  const ip = effPeriodic(r, m, p);
+  const nper = Math.round(n*p);
+  const advFactor = (timing==='advance')?(1+ip):1;
+  const X = P*ip/(1-Math.pow(1+ip,-nper))/advFactor;
+  const grid=$('lo-res-grid'); grid.innerHTML='';
+  [['Payment X',fmt(X)],['Total paid',fmt(X*nper)],['Total interest',fmt(X*nper-P)],['Eff. periodic rate',fmtPct(ip)]].forEach(([l,v])=>grid.appendChild(makeResultCard(l,v)));
+  const tbody=$('lo-tbody'); tbody.innerHTML='';
+  let bal = (timing==='advance') ? P-X : P;
+  let sumInt=0, sumCap=0;
+  for(let t=1;t<=nper;t++) {
+    const interest = bal*ip;
+    const capital = X - interest;
+    const balEnd = bal - capital;
+    if(t>=T1&&t<=T2) { sumInt+=interest; sumCap+=capital; }
+    if(t<=36) {
+      const tr=document.createElement('tr');
+      tr.innerHTML=`<td>${t}</td><td>${fmt(bal)}</td><td>${fmt(interest)}</td><td>${fmt(capital)}</td><td>${fmt(X)}</td><td>${fmt(balEnd)}</td>`;
+      tbody.appendChild(tr);
+    }
+    bal = balEnd;
+  }
+  [['Interest T1→T2',fmt(sumInt)],['Capital T1→T2',fmt(sumCap)],['Payments T1→T2',fmt((T2-T1+1)*X)]].forEach(([l,v])=>grid.appendChild(makeResultCard(l,v)));
+  $('lo-results').style.display='block';
+  drawLoanCharts();
+}
+
+/* ===================== CONTINUOUS ===================== */
+function ctToggle() {
+  const isAnn = segValue('ct-type-seg')==='annuity';
+  $('ct-x-field').style.display = isAnn?'':'none';
+}
+function calcContinuous() {
+  hideErr('ct-error');
+  const type=segValue('ct-type-seg'), solve=$('ct-solve').value;
+  const pv=parseFloat($('ct-pv').value), av=parseFloat($('ct-av').value);
+  const d=parseFloat($('ct-delta').value), nn=parseFloat($('ct-n').value);
+  const x=parseFloat($('ct-x').value);
+  let res, label, sub='';
+  if(type==='single') {
+    if(solve==='av') { if(isNaN(pv)||isNaN(d)||isNaN(nn)) return showErr('ct-error','Need PV, δ, and n.'); res=pv*Math.exp(d*nn); label='AV'; sub=`Interest earned: ${fmt(res-pv)}`; }
+    else if(solve==='pv') { if(isNaN(av)||isNaN(d)||isNaN(nn)) return showErr('ct-error','Need AV, δ, and n.'); res=av*Math.exp(-d*nn); label='PV'; }
+    else if(solve==='delta') { if(isNaN(pv)||isNaN(av)||isNaN(nn)) return showErr('ct-error','Need PV, AV, and n.'); res=Math.log(av/pv)/nn; label='Force of interest δ'; sub=`EAR = ${fmtPct(Math.exp(res)-1)}`; }
+    else { if(isNaN(pv)||isNaN(av)||isNaN(d)) return showErr('ct-error','Need PV, AV, and δ.'); res=Math.log(av/pv)/d; label='Term n (years)'; }
+  } else {
+    if(solve==='av') { if(isNaN(x)||isNaN(d)||isNaN(nn)) return showErr('ct-error','Need X, δ, and n.'); res=x*(Math.exp(d*nn)-1)/d; label='AV (continuous annuity)'; }
+    else if(solve==='pv') { if(isNaN(x)||isNaN(d)||isNaN(nn)) return showErr('ct-error','Need X, δ, and n.'); res=x*(1-Math.exp(-d*nn))/d; label='PV (continuous annuity)'; }
+    else if(solve==='x') {
+      const avKnown=!isNaN(av), pvKnown=!isNaN(pv);
+      if(isNaN(d)||isNaN(nn)) return showErr('ct-error','Need δ and n, plus either AV or PV.');
+      if(avKnown) { res=av*d/(Math.exp(d*nn)-1); label='Payment rate X (from AV)'; }
+      else if(pvKnown) { res=pv*d/(1-Math.exp(-d*nn)); label='Payment rate X (from PV)'; }
+      else return showErr('ct-error','Enter either AV or PV to solve for X.');
+      sub='per year (continuous)';
+    } else return showErr('ct-error','Select a valid solve-for.');
+  }
+  $('ct-res-label').textContent=label;
+  $('ct-res-val').textContent=(solve==='delta'?fmtPct(res):(solve==='n'?res.toFixed(4)+' yrs':fmt(res)));
+  $('ct-res-sub').textContent=sub;
+  $('ct-result').style.display='block';
+}
+
+/* ===================== SIMPLE / DISCOUNT ===================== */
+function calcSimpleDisc() {
+  hideErr('sd-error');
+  const type=$('sd-type').value;
+  const pv=parseFloat($('sd-pv').value), rate=parseFloat($('sd-rate').value);
+  const nn=parseFloat($('sd-n').value), ear=parseFloat($('sd-ear').value);
+  let res, label, sub='';
+  if(type==='si-av') { if(isNaN(pv)||isNaN(rate)||isNaN(nn)) return showErr('sd-error','Need PV, r, and n.'); res=pv*(1+rate*nn); label='AV (simple interest)'; sub=`Interest = ${fmt(res-pv)}`; }
+  else if(type==='si-pv') { if(isNaN(pv)||isNaN(rate)||isNaN(nn)) return showErr('sd-error','Need AV, r, and n.'); res=pv/(1+rate*nn); label='PV (simple interest)'; }
+  else if(type==='disc-pv') { if(isNaN(pv)||isNaN(rate)||isNaN(nn)) return showErr('sd-error','Need FV, d, and n.'); res=pv*(1-rate*nn); label='Proceeds / PV (bank discount)'; sub=`Discount = ${fmt(pv-res)}`; }
+  else if(type==='r-to-d') { if(isNaN(rate)||isNaN(nn)) return showErr('sd-error','Need r and n.'); res=rate/(1+rate*nn); label='Simple discount rate d'; sub='Note: d < r always'; }
+  else if(type==='d-to-r') { if(isNaN(rate)||isNaN(nn)) return showErr('sd-error','Need d and n.'); res=rate/(1-rate*nn); label='Simple interest rate r'; sub='Note: r > d always'; }
+  else if(type==='r-to-ear') { if(isNaN(rate)||isNaN(nn)) return showErr('sd-error','Need r and n.'); res=Math.pow(1+rate*nn,1/nn)-1; label='EAR (from simple r)'; }
+  else if(type==='ear-to-r') { if(isNaN(ear)||isNaN(nn)) return showErr('sd-error','Need EAR and n.'); res=(Math.pow(1+ear,nn)-1)/nn; label='Simple interest rate r'; }
+  else { if(isNaN(pv)||isNaN(rate)||isNaN(nn)) return showErr('sd-error','Need nominal amount, f, and n.'); res=pv/Math.pow(1+rate,nn); label='Real (inflation-adjusted) value'; sub=`Nominal was ${fmt(pv)}`; }
+  $('sd-res-label').textContent=label;
+  $('sd-res-val').textContent=(['r-to-d','d-to-r','r-to-ear','ear-to-r'].includes(type))?fmtPct(res):fmt(res);
+  $('sd-res-sub').textContent=sub;
+  $('sd-result').style.display='block';
+}
+
+/* ===================== VARIABLE RATE SOLVER ===================== */
+let vrPeriods=[];
+function vrInit(){
+  vrPeriods=[{rate:0.065,type:'nominal',m:4,n:0.5},{rate:0.0225,type:'periodic',m:2,n:1.5}];
+  vrRenderPeriods();
+}
+function vrAddPeriod(){ if(vrPeriods.length>=6) return; vrPeriods.push({rate:0.08,type:'nominal',m:12,n:1}); vrRenderPeriods(); }
+function vrRenderPeriods(){
+  const el=$('vr-periods'); el.innerHTML='';
+  vrPeriods.forEach((p,i)=>{
+    const d=document.createElement('div'); d.className='phase-card';
+    d.innerHTML=`<h4>Period ${i+1} <button class="icon-btn-sm" onclick="vrPeriods.splice(${i},1);vrRenderPeriods();calcVarRate()"><i class="ti ti-x" aria-hidden="true"></i></button></h4>
+    <div class="cols3">
+      <div class="field"><label>Rate value</label><input type="number" step="0.0001" value="${p.rate}" onchange="vrPeriods[${i}].rate=parseFloat(this.value);calcVarRate()"></div>
+      <div class="field"><label>Rate type</label><select onchange="vrPeriods[${i}].type=this.value;calcVarRate()">
+        <option value="nominal" ${p.type==='nominal'?'selected':''}>Nominal i(m)</option>
+        <option value="periodic" ${p.type==='periodic'?'selected':''}>Eff. periodic</option>
+        <option value="ear" ${p.type==='ear'?'selected':''}>EAR</option>
+        <option value="force" ${p.type==='force'?'selected':''}>Force δ</option>
+      </select></div>
+      <div class="field"><label>m (comp. freq.)</label><input type="number" value="${p.m}" min="1" onchange="vrPeriods[${i}].m=parseFloat(this.value);calcVarRate()"></div>
+    </div>
+    <div class="field" style="margin-top:10px;max-width:220px"><label>Duration n (years)</label><input type="number" step="0.001" value="${p.n}" onchange="vrPeriods[${i}].n=parseFloat(this.value);calcVarRate()"></div>`;
+    el.appendChild(d);
+  });
+  calcVarRate();
+}
+function vrGF(p) {
+  const {rate,type,m,n} = p;
+  if(type==='force') return Math.exp(rate*n);
+  if(type==='ear') return Math.pow(1+rate,n);
+  if(type==='periodic') return Math.pow(1+rate,m*n);
+  return Math.pow(1+rate/m,m*n);
+}
+function calcVarRate() {
+  const C=parseFloat($('vr-c').value);
+  if(isNaN(C)||vrPeriods.length===0) return;
+  const totalGF = vrPeriods.reduce((acc,p)=>acc*vrGF(p),1);
+  const av=C*totalGF;
+  const totalN=vrPeriods.reduce((s,p)=>s+p.n,0);
+  const ear=Math.pow(totalGF,1/totalN)-1;
+  $('vr-av-val').textContent=fmt(av);
+  $('vr-av-sub').textContent=`Total GF = ${totalGF.toFixed(6)} | Equiv. EAR = ${fmtPct(ear)} | Term = ${totalN} yrs`;
+}
+function calcUnknownRate() {
+  hideErr('vr-error');
+  const overallEAR=parseFloat($('vr-ear').value);
+  const totalN=parseFloat($('vr-total-n').value);
+  const unkType=$('vr-unk-type').value;
+  const unkM=parseFloat($('vr-unk-m').value)||1;
+  const unkN=parseFloat($('vr-unk-n').value);
+  if([overallEAR,totalN,unkN].some(isNaN)) return showErr('vr-error','Fill all unknown-rate fields.');
+  const gfTotal=Math.pow(1+overallEAR,totalN);
+  const gfKnown=vrPeriods.reduce((acc,p)=>acc*vrGF(p),1);
+  const gfUnk=gfTotal/gfKnown;
+  let resultRate;
+  if(unkType==='force') resultRate=Math.log(gfUnk)/unkN;
+  else if(unkType==='ear') resultRate=Math.pow(gfUnk,1/unkN)-1;
+  else if(unkType==='periodic') resultRate=Math.pow(gfUnk,1/(unkM*unkN))-1;
+  else resultRate=unkM*(Math.pow(gfUnk,1/(unkM*unkN))-1);
+  $('vr-res-label').textContent='Unknown rate ('+unkType+')';
+  $('vr-res-val').textContent=fmtPct(resultRate);
+  $('vr-res-sub').textContent=`GF_total=${gfTotal.toFixed(6)}, GF_known=${gfKnown.toFixed(6)}, GF_unknown=${gfUnk.toFixed(6)}`;
+  $('vr-result').style.display='block';
+}
+
+/* ===================== MULTI-INVESTMENT ===================== */
+let miRatePeriods=[{rate:0.06,m:4},{rate:0.075,m:1},{rate:0.078,m:12},{rate:null,m:12}];
+let miInvs=[{amount:50000,n:[3,1,12,0]},{amount:50000,n:[0,2/12,12,0]},{amount:50000,n:[0,0,6,0]}];
+function miInit(){
+  const rpEl=$('mi-rate-periods'); rpEl.innerHTML='';
+  miRatePeriods.forEach((rp,i)=>{
+    const d=document.createElement('div'); d.className='phase-card'; d.style.marginBottom='8px';
+    d.innerHTML=`<div class="cols2">
+      <div class="field"><label>Period ${i+1} nominal rate (blank = unused)</label><input type="number" step="0.0001" value="${rp.rate||''}" onchange="miRatePeriods[${i}].rate=parseFloat(this.value)||null;calcMultiInv()"></div>
+      <div class="field"><label>Comp. freq. m</label><input type="number" value="${rp.m}" min="1" onchange="miRatePeriods[${i}].m=parseFloat(this.value);calcMultiInv()"></div>
+    </div>`;
+    rpEl.appendChild(d);
+  });
+  miRenderInvs();
+}
+function miRenderInvs(){
+  const el=$('mi-investments'); el.innerHTML='';
+  miInvs.forEach((inv,i)=>{
+    const d=document.createElement('div'); d.className='phase-card';
+    d.innerHTML=`<h4>Investment ${i+1} <button class="icon-btn-sm" onclick="miInvs.splice(${i},1);miRenderInvs();calcMultiInv()"><i class="ti ti-x" aria-hidden="true"></i></button></h4>
+    <div class="field" style="max-width:220px;margin-bottom:10px"><label>Amount — R</label><input type="number" step="0.01" value="${inv.amount}" onchange="miInvs[${i}].amount=parseFloat(this.value);calcMultiInv()"></div>
+    <div class="cols4">
+      ${[0,1,2,3].map(j=>`<div class="field"><label>n in period ${j+1}</label><input type="number" step="0.01" value="${Math.round(inv.n[j]*10000)/10000}" min="0" onchange="miInvs[${i}].n[${j}]=parseFloat(this.value)||0;calcMultiInv()"></div>`).join('')}
+    </div>`;
+    el.appendChild(d);
+  });
+  calcMultiInv();
+}
+function miAddInv(){ if(miInvs.length>=5) return; miInvs.push({amount:50000,n:[0,0,0,0]}); miRenderInvs(); }
+function calcMultiInv() {
+  hideErr('mi-error');
+  const mode=segValue('mi-mode-seg');
+  const iPerPeriod = miRatePeriods.map(rp=>rp.rate!=null ? rp.rate/rp.m : null);
+  const tbody=$('mi-tbody'); tbody.innerHTML='';
+  let total=0;
+  miInvs.forEach((inv,idx)=>{
+    let gf=1;
+    inv.n.forEach((periods,j)=>{ if(iPerPeriod[j]!=null&&periods>0) gf*=Math.pow(1+iPerPeriod[j],periods); });
+    const val=mode==='fv'?inv.amount*gf:inv.amount/gf;
+    total+=val;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${idx+1}</td><td>${fmt(inv.amount)}</td><td>${gf.toFixed(6)}</td><td>${fmt(val)}</td>`;
+    tbody.appendChild(tr);
+  });
+  const grid=$('mi-res-grid'); grid.innerHTML='';
+  grid.appendChild(makeResultCard(`Total ${mode==='fv'?'FV':'PV'}`,fmt(total)));
+}
+
+/* ===================== PHASED ANNUITY ===================== */
+let phPhases=[];
+function phInit(){
+  phPhases=[
+    {x:5000,p:12,r:0.08,type:'nominal',m:12,n:2,timing:'arrears',j:0,k:1},
+    {x:5000,p:12,r:0.09,type:'ear',m:12,n:2,timing:'arrears',j:0,k:1},
+    {x:5000,p:12,r:0.015,type:'periodic',m:4,n:1,timing:'arrears',j:0,k:1},
+  ];
+  phRender();
+}
+function phAddPhase(){ if(phPhases.length>=4) return; phPhases.push({x:5000,p:12,r:0.08,type:'nominal',m:12,n:2,timing:'arrears',j:0,k:1}); phRender(); }
+function phRender(){
+  const el=$('ph-phases'); el.innerHTML='';
+  phPhases.forEach((ph,i)=>{
+    const d=document.createElement('div'); d.className='phase-card';
+    d.innerHTML=`<h4>Phase ${i+1} <button class="icon-btn-sm" onclick="phPhases.splice(${i},1);phRender();calcPhased()"><i class="ti ti-x" aria-hidden="true"></i></button></h4>
+    <div class="input-grid">
+      <div class="field"><label>Payment X — R</label><input type="number" step="0.01" value="${ph.x}" onchange="phPhases[${i}].x=parseFloat(this.value);calcPhased()"></div>
+      <div class="field"><label>Payments/year p</label><input type="number" value="${ph.p}" onchange="phPhases[${i}].p=parseFloat(this.value);calcPhased()"></div>
+      <div class="field"><label>Rate value</label><input type="number" step="0.0001" value="${ph.r}" onchange="phPhases[${i}].r=parseFloat(this.value);calcPhased()"></div>
+      <div class="field"><label>Rate type</label><select onchange="phPhases[${i}].type=this.value;calcPhased()">
+        <option value="nominal" ${ph.type==='nominal'?'selected':''}>Nominal i(m)</option>
+        <option value="periodic" ${ph.type==='periodic'?'selected':''}>Eff. periodic</option>
+        <option value="ear" ${ph.type==='ear'?'selected':''}>EAR</option>
+        <option value="force" ${ph.type==='force'?'selected':''}>Force δ</option>
+      </select></div>
+      <div class="field"><label>Comp. periods m</label><input type="number" value="${ph.m}" onchange="phPhases[${i}].m=parseFloat(this.value);calcPhased()"></div>
+      <div class="field"><label>Duration n (years)</label><input type="number" step="0.001" value="${ph.n}" onchange="phPhases[${i}].n=parseFloat(this.value);calcPhased()"></div>
+      <div class="field"><label>Timing</label><select onchange="phPhases[${i}].timing=this.value;calcPhased()">
+        <option value="arrears" ${ph.timing==='arrears'?'selected':''}>Arrears</option>
+        <option value="advance" ${ph.timing==='advance'?'selected':''}>Advance</option>
+      </select></div>
+      <div class="field"><label>Growth j (0 = level)</label><input type="number" step="0.0001" value="${ph.j}" onchange="phPhases[${i}].j=parseFloat(this.value);calcPhased()"></div>
+      <div class="field"><label>Group size k</label><input type="number" value="${ph.k}" onchange="phPhases[${i}].k=parseInt(this.value)||1;calcPhased()"></div>
+    </div>`;
+    el.appendChild(d);
+  });
+  calcPhased();
+}
+function phCalcPhaseAV(ph) {
+  const ear = ph.type==='force' ? Math.exp(ph.r)-1 : ph.type==='ear' ? ph.r : ph.type==='periodic' ? Math.pow(1+ph.r,ph.m)-1 : Math.pow(1+ph.r/ph.m,ph.m)-1;
+  const ip = Math.pow(1+ear,1/ph.p)-1;
+  const nper = ph.n * ph.p;
+  const adv = (ph.timing==='advance') ? (1+ip) : 1;
+  if(!ph.j) return x=> x*(Math.pow(1+ip,nper)-1)/ip * adv;
+  const k=ph.k, j=ph.j, G=nper/k, ik=Math.pow(1+ip,k)-1;
+  if(Math.abs(ik-j)<1e-10) return x=> x*k*G*Math.pow(1+ip,(G-1)*k+k-1)*adv;
+  const sannk=(Math.pow(1+ip,k)-1)/ip;
+  return x=> x*sannk*(Math.pow(1+ik,G)-Math.pow(1+j,G))/(ik-j)*adv;
+}
+function calcPhased() {
+  hideErr('ph-error');
+  const C0=parseFloat($('ph-c0').value)||0;
+  if(phPhases.length===0) return showErr('ph-error','Add at least one phase.');
+  const phAVs=phPhases.map(ph=>phCalcPhaseAV(ph)(ph.x));
+  const earPerPhase=phPhases.map(ph=>{
+    if(ph.type==='force') return Math.exp(ph.r)-1;
+    if(ph.type==='ear') return ph.r;
+    if(ph.type==='periodic') return Math.pow(1+ph.r,ph.m)-1;
+    return Math.pow(1+ph.r/ph.m,ph.m)-1;
+  });
+  let contributions=[];
+  phAVs.forEach((av,i)=>{
+    let gf=1;
+    for(let j2=i+1;j2<phPhases.length;j2++) gf*=Math.pow(1+earPerPhase[j2],phPhases[j2].n);
+    contributions.push({phAV:av, gf, contrib:av*gf});
+  });
+  let lumpGF=1;
+  earPerPhase.forEach((e,j)=>lumpGF*=Math.pow(1+e,phPhases[j].n));
+  const lumpContrib=C0*lumpGF;
+  const total=contributions.reduce((s,c)=>s+c.contrib,0)+lumpContrib;
+  $('ph-res-val').textContent=fmt(total);
+  $('ph-res-sub').textContent=`${phPhases.length} phase${phPhases.length>1?'s':''} + initial lump ${fmt(lumpContrib)}`;
+  const tbody=$('ph-tbody'); tbody.innerHTML='';
+  contributions.forEach((c,i)=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${i+1}</td><td>${fmt(c.phAV)}</td><td>${c.gf.toFixed(6)}</td><td>${fmt(c.contrib)}</td>`;
+    tbody.appendChild(tr);
+  });
+  $('ph-breakdown').style.display='block';
+}
+
+/* ===================== RETIREMENT ===================== */
+function rtToggle(){
+  const isV2=$('rt-ver').value==='v2';
+  $('rt-p2-block').style.display=isV2?'block':'none';
+}
+function rtSolveX(r,m,p,n1,n2,P0,f,W0,isLumpsum,target) {
+  const i_m = r/m;
+  const N1=n1*p, N2=n2*p;
+  const lumpFV = P0*Math.pow(1+i_m,N1);
+  const annualFactor = (Math.pow(1+i_m,12)-1)/i_m;
+  if(isLumpsum) {
+    const targetInflated = target*Math.pow(1+f,n1);
+    const shortfall = targetInflated - lumpFV;
+    const fvFactor = annualFactor * (Math.pow(1+i_m,12*n1)-Math.pow(1+f,n1)) / (Math.pow(1+i_m,12)-(1+f));
+    return {x:shortfall/fvFactor, lumpFV, target:targetInflated, ip:i_m, ear:Math.pow(1+i_m,12)-1};
+  }
+  const Wn1 = W0*Math.pow(1+f,n1);
+  const fvWithdrawals = Wn1 * annualFactor * (Math.pow(1+i_m,12*n2)-Math.pow(1+f,n2)) / (Math.pow(1+i_m,12)-(1+f));
+  const pvWithdrawals = fvWithdrawals / Math.pow(1+i_m,N2);
+  const shortfall = pvWithdrawals - lumpFV;
+  const fvFactor = annualFactor * (Math.pow(1+i_m,12*n1)-Math.pow(1+f,n1)) / (Math.pow(1+i_m,12)-(1+f));
+  return {x:shortfall/fvFactor, lumpFV, pvWithdrawals, Wn1, ip:i_m, ear:Math.pow(1+i_m,12)-1};
+}
+function rtSolveXv2(r,m,p,n1,n2,P0,f,W0,isLumpsum,target,targetIsToday) {
+  const i = Math.pow(1+r/m, m/p) - 1;
+  const N1=n1*p, N2=n2*p;
+  const lumpFV = P0*Math.pow(1+i,N1);
+  const k = p;
+  const fvFactorSelf = (Math.pow(1+i,k)-1)/i * (Math.pow(1+i,k*n1)-Math.pow(1+f,n1)) / (Math.pow(1+i,k)-(1+f));
+  if(isLumpsum) {
+    const targetAtRet = targetIsToday ? target*Math.pow(1+f,n1) : target;
+    const shortfall = targetAtRet - lumpFV;
+    return {x:shortfall/fvFactorSelf, lumpFV, target:targetAtRet, ip:i, ear:Math.pow(1+i,k)-1, fvFactor:fvFactorSelf};
+  }
+  const Wn1 = targetIsToday ? W0*Math.pow(1+f,n1) : W0;
+  const fvWithdrawals = Wn1 * (Math.pow(1+i,k)-1)/i * (Math.pow(1+i,k*n2)-Math.pow(1+f,n2)) / (Math.pow(1+i,k)-(1+f));
+  const pvWithdrawals = fvWithdrawals / Math.pow(1+i,N2);
+  const shortfall = pvWithdrawals - lumpFV;
+  return {x:shortfall/fvFactorSelf, lumpFV, pvWithdrawals, Wn1, ip:i, ear:Math.pow(1+i,k)-1, fvFactor:fvFactorSelf};
+}
+function calcRetire(){
+  hideErr('rt-error');
+  const ver=$('rt-ver').value;
+  const goal=$('rt-goal').value;
+  const isLump=goal==='lumpsum';
+  $('rt1-target-field').style.display = isLump?'':'none';
+  $('rt2-target-field').style.display = isLump?'':'none';
+  const r1=parseFloat($('rt1-r').value), m1=parseFloat($('rt1-m').value)||12;
+  const p1=parseFloat($('rt1-p').value)||12, n1a=parseFloat($('rt1-n1').value);
+  const n2a=parseFloat($('rt1-n2').value)||20;
+  const P01=parseFloat($('rt1-p0').value)||0;
+  const f1=parseFloat($('rt1-f').value);
+  const W01=parseFloat($('rt1-w0').value);
+  const t1=parseFloat($('rt1-target').value)||1000000;
+  if([r1,m1,p1,n1a,f1].some(isNaN)) return showErr('rt-error','Fill all Person 1 fields.');
+  const solveFn = ver==='v2' ? (a,b,c,d,e,f,g,h,i,j)=>rtSolveXv2(a,b,c,d,e,f,g,h,i,j,true) : rtSolveX;
+  const res1=solveFn(r1,m1,p1,n1a,isLump?0:n2a,P01,f1,isLump?0:W01,isLump,t1);
+  const grid=$('rt-res-grid'); grid.innerHTML='';
+  const cards1=[['Person 1 — First payment X', fmt(res1.x)],['Lump sum at retirement', fmt(res1.lumpFV)]];
+  if(!isLump) cards1.push(['PV of withdrawals at retirement', fmt(res1.pvWithdrawals||0)]);
+  cards1.push(['Effective periodic rate i_m', fmtPct(res1.ip)]);
+  cards1.forEach(([l,v])=>grid.appendChild(makeResultCard(l,v)));
+  if(ver==='v2') {
+    const r2=parseFloat($('rt2-r').value), m2=parseFloat($('rt2-m').value)||12;
+    const p2=parseFloat($('rt2-p').value)||12, n1b=parseFloat($('rt2-n1').value);
+    const n2b=parseFloat($('rt2-n2').value)||20;
+    const P02=parseFloat($('rt2-p0').value)||0;
+    const f2=parseFloat($('rt2-f').value);
+    const W02=parseFloat($('rt2-w0').value);
+    const t2=parseFloat($('rt2-target').value)||1000000;
+    if(![r2,m2,p2,n1b,f2].some(isNaN)) {
+      const res2=rtSolveXv2(r2,m2,p2,n1b,isLump?0:n2b,P02,f2,isLump?0:W02,isLump,t2,true);
+      [['Person 2 — First payment X',fmt(res2.x)],['Person 2 — Lump sum at retirement',fmt(res2.lumpFV)]].forEach(([l,v])=>grid.appendChild(makeResultCard(l,v)));
+      const knownX=parseFloat($('rt-known-x').value);
+      const bpFreq=parseFloat($('rt-bp').value)||1;
+      const bj=parseFloat($('rt-bj').value)||0;
+      if(!isNaN(knownX)) {
+        const ear2 = res2.ear;
+        const fvCommitted = knownX*res2.fvFactor + res2.lumpFV;
+        const targetAtRet = isLump ? res2.target : res2.pvWithdrawals;
+        const remainingShortfall = targetAtRet - fvCommitted;
+        const iBonus = Math.pow(1+ear2, 1/bpFreq) - 1;
+        const N1bonus = n1b*bpFreq;
+        let fvBonusFactor;
+        if(Math.abs(iBonus-bj)<1e-10) fvBonusFactor = N1bonus*Math.pow(1+iBonus,N1bonus-1);
+        else fvBonusFactor = (Math.pow(1+iBonus,N1bonus)-Math.pow(1+bj,N1bonus))/(iBonus-bj);
+        if(remainingShortfall <= 0) {
+          grid.appendChild(makeResultCard('Already saving enough',`Surplus ${fmt(-remainingShortfall)}`));
+          grid.appendChild(makeResultCard('Shortfall top-up Y','R 0.00 (not needed)'));
+        } else {
+          const bonusY = remainingShortfall/fvBonusFactor;
+          grid.appendChild(makeResultCard('Remaining shortfall (FV)',fmt(remainingShortfall)));
+          grid.appendChild(makeResultCard('Shortfall top-up Y',fmt(bonusY)));
+        }
+      }
+    }
+  }
+}
+
+/* ===================== SENSITIVITY ===================== */
+function calcSensitivity(){
+  const r0=parseFloat($('sa-r').value), f0=parseFloat($('sa-f').value);
+  const m=parseFloat($('sa-m').value)||12, p=parseFloat($('sa-p').value)||12;
+  const n1=parseFloat($('sa-n1').value)||40, n2=parseFloat($('sa-n2').value)||20;
+  const P0=parseFloat($('sa-p0').value)||0, W0=parseFloat($('sa-w0').value)||0;
+  if([r0,f0].some(isNaN)) return;
+  const base=rtSolveX(r0,m,p,n1,n2,P0,f0,W0,false,0).x;
+  const rRates=[0.06,0.07,0.08,0.09,0.10,0.11,0.12,0.13,0.14,0.15,0.16,0.17,0.18];
+  const rVals=[];
+  const tbody1=$('sa-rate-body'); tbody1.innerHTML='';
+  rRates.forEach(rr=>{
+    const x=rtSolveX(rr,m,p,n1,n2,P0,f0,W0,false,0).x;
+    rVals.push(x);
+    const diff=((x-base)/base*100).toFixed(1);
+    const tr=document.createElement('tr');
+    const isBase=Math.abs(rr-r0)<0.0001;
+    tr.innerHTML=`<td>${isBase?'<b>':''}${(rr*100).toFixed(0)}%${isBase?'</b>':''}</td><td>${fmt(x)}</td><td style="color:${x>base?'var(--danger-text)':'var(--success-text)'}">${x>base?'+':''}${diff}%</td>`;
+    if(isBase) tr.style.background='var(--ice)';
+    tbody1.appendChild(tr);
+  });
+  const fRates=[0.04,0.05,0.06,0.07,0.08,0.09,0.10,0.11,0.12,0.13,0.14,0.15];
+  const fVals=[];
+  const tbody2=$('sa-infl-body'); tbody2.innerHTML='';
+  fRates.forEach(ff=>{
+    const x=rtSolveX(r0,m,p,n1,n2,P0,ff,W0,false,0).x;
+    fVals.push(x);
+    const diff=((x-base)/base*100).toFixed(1);
+    const tr=document.createElement('tr');
+    const isBase=Math.abs(ff-f0)<0.0001;
+    tr.innerHTML=`<td>${isBase?'<b>':''}${(ff*100).toFixed(0)}%${isBase?'</b>':''}</td><td>${fmt(x)}</td><td style="color:${x>base?'var(--danger-text)':'var(--success-text)'}">${x>base?'+':''}${diff}%</td>`;
+    if(isBase) tr.style.background='var(--ice)';
+    tbody2.appendChild(tr);
+  });
+  drawSensitivityCharts(rRates, rVals, fRates, fVals, r0, f0);
+}
+
+/* ===================== INIT ===================== */
+rcToggleM(); rcToggleMReq(); calcRateConv();
+siToggle(); calcSingle();
+calcLevelAnn();
+calcIncAnn();
+calcLoan();
+ctToggle(); calcContinuous();
+calcSimpleDisc();
+vrInit();
+miInit();
+phInit();
+rtToggle(); calcRetire();
+calcSensitivity();
+
+/* ===================== CHART HELPERS ===================== */
+const CHART_DEFAULTS = {
+  font: {family:"'Segoe UI',Calibri,Arial,sans-serif", size:10},
+  color: '#6B7280'
+};
+const NAVY='#1F3864', GOLD='#C9A227', GOLD2='#E5C158', ICE='#EAF0FB', MUTED='#6B7280';
+Chart.defaults.font = CHART_DEFAULTS.font;
+Chart.defaults.color = CHART_DEFAULTS.color;
+
+const _charts = {};
+function makeChart(id, config) {
+  if(_charts[id]) { _charts[id].destroy(); }
+  const canvas = document.getElementById(id);
+  if(!canvas) return;
+  _charts[id] = new Chart(canvas.getContext('2d'), config);
+}
+function fmtShort(v) {
+  if(Math.abs(v)>=1e6) return 'R'+(v/1e6).toFixed(1)+'M';
+  if(Math.abs(v)>=1e3) return 'R'+(v/1e3).toFixed(0)+'k';
+  return 'R'+v.toFixed(0);
+}
+function gridOpts(){ return {color:'rgba(226,232,240,0.7)'}; }
+function tooltipOpts(label){
+  return {callbacks:{label:ctx=>` ${label||''}: ${fmtShort(ctx.parsed.y)}`}};
+}
+
+/* === RATE CONV CHARTS === */
+function drawRateConvCharts() {
+  const rate = parseFloat($('rc-rate').value);
+  const gType = $('rc-given').value;
+  const mGiven = parseFloat($('rc-m').value)||12;
+  if(isNaN(rate)) return;
+
+  // Get nominal rate for the frequency chart
+  let nomRate;
+  if(gType==='nominal') nomRate = rate;
+  else if(gType==='ear') nomRate = 12*(Math.pow(1+rate, 1/12)-1); // approx via monthly
+  else if(gType==='force') nomRate = 12*(Math.exp(rate/12)-1);
+  else nomRate = rate * mGiven; // periodic
+
+  // All equivalent rate forms table
+  let ear;
+  if(gType==='nominal') ear = Math.pow(1+rate/mGiven,mGiven)-1;
+  else if(gType==='ear') ear = rate;
+  else if(gType==='force') ear = Math.exp(rate)-1;
+  else ear = Math.pow(1+rate,mGiven)-1;
+
+  const grid = $('rc-rate-cmp-grid');
+  if(grid) {
+    const monthly = Math.pow(1+ear,1/12)-1;
+    const quarterly = Math.pow(1+ear,1/4)-1;
+    const semiann = Math.pow(1+ear,1/2)-1;
+    const force = Math.log(1+ear);
+    const nom12 = 12*monthly;
+    const nom4 = 4*quarterly;
+    const nom2 = 2*semiann;
+    const items = [
+      ['EAR', (ear*100).toFixed(4)+'%'],
+      ['Force δ', (force*100).toFixed(4)+'%'],
+      ['i(12) monthly', (nom12*100).toFixed(4)+'%'],
+      ['i(4) quarterly', (nom4*100).toFixed(4)+'%'],
+      ['i(2) semi-annual', (nom2*100).toFixed(4)+'%'],
+      ['i(1) annual', (ear*100).toFixed(4)+'%'],
+      ['Eff. monthly', (monthly*100).toFixed(4)+'%'],
+      ['Eff. quarterly', (quarterly*100).toFixed(4)+'%'],
+    ];
+    grid.innerHTML = items.map(([t,v])=>`<div class="rate-cmp-card"><div class="rc-type">${t}</div><div class="rc-val">${v}</div></div>`).join('');
+  }
+
+  // Frequency chart: EAR vs m for the nominal rate
+  const freqs = [1,2,3,4,6,12,26,52,365];
+  const labels = ['Annual','Semi','Tri','Qtr','Bi-mo','Monthly','Fortnightly','Weekly','Daily'];
+  const ears = freqs.map(m => (Math.pow(1+nomRate/m, m)-1)*100);
+
+  makeChart('rc-freq-chart', {
+    type:'line',
+    data:{
+      labels,
+      datasets:[{
+        label:'EAR (%)',
+        data: ears,
+        borderColor: GOLD,
+        backgroundColor: 'rgba(201,162,39,0.12)',
+        fill: true,
+        tension: 0.35,
+        pointBackgroundColor: NAVY,
+        pointRadius: 4,
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:true,
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:ctx=>` EAR: ${ctx.parsed.y.toFixed(4)}%`}}},
+      scales:{
+        x:{grid:gridOpts()},
+        y:{grid:gridOpts(), ticks:{callback:v=>v.toFixed(2)+'%'}}
+      }
+    }
+  });
+}
+
+/* === SINGLE INVESTMENT CHARTS === */
+function drawSingleCharts() {
+  const method = segValue('si-method-seg');
+  const pv = parseFloat($('si-pv').value);
+  const r = parseFloat($('si-rate').value);
+  const m = parseFloat($('si-m').value)||1;
+  const n = parseFloat($('si-n').value);
+  if([pv,r,n].some(isNaN)) return;
+
+  const pts = 50;
+  const labels=[], avData=[], pvData=[], intData=[];
+  for(let k=0;k<=pts;k++){
+    const t = n*k/pts;
+    labels.push(t.toFixed(1));
+    let av;
+    if(method==='compound'){
+      const ear = Math.pow(1+r/m,m)-1;
+      av = pv*Math.pow(1+ear,t);
+    } else {
+      av = pv*(1+r*t);
+    }
+    avData.push(av);
+    pvData.push(pv);
+    intData.push(av-pv);
+  }
+
+  makeChart('si-growth-chart',{
+    type:'line',
+    data:{labels, datasets:[
+      {label:'Accumulated Value', data:avData, borderColor:GOLD, backgroundColor:'rgba(201,162,39,0.1)', fill:true, tension:0.3, pointRadius:0},
+      {label:'Principal', data:pvData, borderColor:NAVY, borderDash:[5,3], fill:false, tension:0, pointRadius:0},
+    ]},
+    options:{
+      responsive:true, maintainAspectRatio:true,
+      plugins:{legend:{position:'bottom',labels:{boxWidth:12,padding:12}}, tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${fmtShort(ctx.parsed.y)}`}}},
+      scales:{x:{title:{display:true,text:'Years'},grid:gridOpts(),ticks:{maxTicksLimit:8}}, y:{grid:gridOpts(),ticks:{callback:v=>fmtShort(v)}}}
+    }
+  });
+
+  // Doughnut: principal vs interest at maturity
+  const avFinal = avData[avData.length-1];
+  makeChart('si-split-chart',{
+    type:'doughnut',
+    data:{
+      labels:['Principal','Interest earned'],
+      datasets:[{data:[pv, avFinal-pv], backgroundColor:[NAVY, GOLD], borderWidth:0, hoverOffset:6}]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:true,
+      plugins:{
+        legend:{position:'bottom',labels:{boxWidth:12,padding:12}},
+        tooltip:{callbacks:{label:ctx=>` ${ctx.label}: ${fmtShort(ctx.parsed)}`}}
+      }
+    }
+  });
+}
+
+/* === LEVEL ANNUITY CHARTS === */
+function drawLevelAnnCharts() {
+  const x = parseFloat($('la-x').value);
+  const r = parseFloat($('la-r').value);
+  const m = parseFloat($('la-m').value)||12;
+  const p = parseFloat($('la-p').value)||12;
+  const n = parseFloat($('la-n').value);
+  const timing = $('la-timing').value;
+  if([x,r,n].some(isNaN)) return;
+
+  const i = effPeriodic(r, m, p);
+  const advFactor = timing==='advance' ? (1+i) : 1;
+
+  // AV growth year by year
+  const labels=[], avArr=[], pvArr=[];
+  for(let yr=0;yr<=n;yr++){
+    const nper = yr*p;
+    const av = nper===0 ? 0 : (x*(Math.pow(1+i,nper)-1)/i)*advFactor;
+    avArr.push(av);
+    labels.push('Yr '+yr);
+  }
+
+  makeChart('la-growth-chart',{
+    type:'line',
+    data:{labels, datasets:[{
+      label:'Accumulated Value',
+      data:avArr,
+      borderColor:GOLD,
+      backgroundColor:'rgba(201,162,39,0.12)',
+      fill:true, tension:0.3, pointRadius:2
+    }]},
+    options:{
+      responsive:true, maintainAspectRatio:true,
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:ctx=>` AV: ${fmtShort(ctx.parsed.y)}`}}},
+      scales:{x:{grid:gridOpts()}, y:{grid:gridOpts(),ticks:{callback:v=>fmtShort(v)}}}
+    }
+  });
+
+  // Rate comparison: AV vs nominal rate
+  const rates=[0.04,0.05,0.06,0.07,0.08,0.09,0.10,0.11,0.12,0.13,0.14,0.15,0.16,0.17,0.18];
+  const avForRates = rates.map(rr=>{
+    const ii = effPeriodic(rr, m, p);
+    const nper = n*p;
+    return (x*(Math.pow(1+ii,nper)-1)/ii)*advFactor;
+  });
+
+  makeChart('la-rate-chart',{
+    type:'bar',
+    data:{
+      labels: rates.map(rr=>(rr*100).toFixed(0)+'%'),
+      datasets:[{
+        label:'Final AV',
+        data:avForRates,
+        backgroundColor: rates.map(rr=>Math.abs(rr-r)<0.001?GOLD:NAVY+'BB'),
+        borderRadius:4,
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:true,
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:ctx=>` AV: ${fmtShort(ctx.parsed.y)}`}}},
+      scales:{x:{grid:{display:false}}, y:{grid:gridOpts(),ticks:{callback:v=>fmtShort(v)}}}
+    }
+  });
+}
+
+/* === LOAN CHARTS === */
+function drawLoanCharts() {
+  const P = parseFloat($('lo-p').value);
+  const r = parseFloat($('lo-r').value);
+  const m = parseFloat($('lo-m').value)||12;
+  const p = parseFloat($('lo-p2').value)||12;
+  const n = parseFloat($('lo-n').value);
+  const timing = $('lo-timing').value;
+  if([P,r,m,p,n].some(isNaN)) return;
+
+  const ip = effPeriodic(r, m, p);
+  const nper = Math.round(n*p);
+  const advFactor = (timing==='advance')?(1+ip):1;
+  const X = P*ip/(1-Math.pow(1+ip,-nper))/advFactor;
+
+  // Balance over time (sample every period/year)
+  const step = Math.max(1, Math.floor(nper/40));
+  const balLabels=[], balData=[];
+  let bal = (timing==='advance') ? P-X : P;
+  for(let t=1;t<=nper;t++){
+    const interest = bal*ip;
+    const capital = X - interest;
+    bal -= capital;
+    if(t%step===0 || t===nper){
+      balLabels.push('P'+t);
+      balData.push(Math.max(0,bal));
+    }
+  }
+
+  makeChart('lo-balance-chart',{
+    type:'line',
+    data:{labels:balLabels, datasets:[{
+      label:'Balance',
+      data:balData,
+      borderColor:NAVY,
+      backgroundColor:'rgba(31,56,100,0.08)',
+      fill:true, tension:0.3, pointRadius:0
+    }]},
+    options:{
+      responsive:true, maintainAspectRatio:true,
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:ctx=>` Balance: ${fmtShort(ctx.parsed.y)}`}}},
+      scales:{x:{grid:gridOpts(),ticks:{maxTicksLimit:8}}, y:{grid:gridOpts(),ticks:{callback:v=>fmtShort(v)}}}
+    }
+  });
+
+  // Annual interest vs capital split (bar chart, year by year, up to 30 yrs)
+  const ppy = Math.round(p);
+  const maxYrs = Math.min(n, 30);
+  const yrLabels=[], intPerYr=[], capPerYr=[];
+  let bal2 = (timing==='advance') ? P-X : P;
+  let annInt=0, annCap=0;
+  for(let t=1;t<=nper;t++){
+    const interest = bal2*ip;
+    const capital = X - interest;
+    bal2 -= capital;
+    annInt += interest; annCap += capital;
+    if(t % ppy === 0){
+      const yr = t/ppy;
+      if(yr<=maxYrs){ yrLabels.push('Yr '+yr); intPerYr.push(annInt); capPerYr.push(annCap); }
+      annInt=0; annCap=0;
+    }
+  }
+
+  makeChart('lo-split-chart',{
+    type:'bar',
+    data:{
+      labels:yrLabels,
+      datasets:[
+        {label:'Interest',data:intPerYr,backgroundColor:GOLD+'CC',borderRadius:2},
+        {label:'Capital',data:capPerYr,backgroundColor:NAVY+'CC',borderRadius:2},
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:true,
+      plugins:{
+        legend:{position:'bottom',labels:{boxWidth:12,padding:10}},
+        tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${fmtShort(ctx.parsed.y)}`}}
+      },
+      scales:{
+        x:{stacked:true, grid:{display:false}, ticks:{maxTicksLimit:10}},
+        y:{stacked:true, grid:gridOpts(), ticks:{callback:v=>fmtShort(v)}}
+      }
+    }
+  });
+}
+
+/* === SENSITIVITY CHARTS === */
+function drawSensitivityCharts(rRates, rVals, fRates, fVals, baseR, baseF){
+  makeChart('sa-rate-chart',{
+    type:'line',
+    data:{
+      labels: rRates.map(r=>(r*100).toFixed(0)+'%'),
+      datasets:[{
+        label:'First payment X',
+        data:rVals,
+        borderColor:GOLD,
+        backgroundColor:'rgba(201,162,39,0.1)',
+        fill:true, tension:0.3,
+        pointBackgroundColor: rRates.map(r=>Math.abs(r-baseR)<0.001?GOLD:NAVY),
+        pointRadius: rRates.map(r=>Math.abs(r-baseR)<0.001?6:3),
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:true,
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:ctx=>` X: ${fmtShort(ctx.parsed.y)}`}}},
+      scales:{x:{grid:gridOpts()}, y:{grid:gridOpts(),ticks:{callback:v=>fmtShort(v)}}}
+    }
+  });
+
+  makeChart('sa-infl-chart',{
+    type:'line',
+    data:{
+      labels: fRates.map(f=>(f*100).toFixed(0)+'%'),
+      datasets:[{
+        label:'First payment X',
+        data:fVals,
+        borderColor:NAVY,
+        backgroundColor:'rgba(31,56,100,0.08)',
+        fill:true, tension:0.3,
+        pointBackgroundColor: fRates.map(f=>Math.abs(f-baseF)<0.001?GOLD:NAVY),
+        pointRadius: fRates.map(f=>Math.abs(f-baseF)<0.001?6:3),
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:true,
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:ctx=>` X: ${fmtShort(ctx.parsed.y)}`}}},
+      scales:{x:{grid:gridOpts()}, y:{grid:gridOpts(),ticks:{callback:v=>fmtShort(v)}}}
+    }
+  });
+}
+
+renderIcons();
+
+</script>
+</body>
+</html>
